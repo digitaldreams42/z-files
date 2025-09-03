@@ -1,0 +1,194 @@
+// Firestore security rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isUser(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function hasRole(role) {
+      return isSignedIn() && role in request.auth.token.roles;
+    }
+    
+    function isSuperAdmin() {
+      return hasRole('super-admin');
+    }
+    
+    function isSeller() {
+      return hasRole('seller');
+    }
+    
+    function isAffiliate() {
+      return hasRole('affiliate');
+    }
+    
+    function isBuyer() {
+      return hasRole('buyer');
+    }
+    
+    function isSupportFinance() {
+      return hasRole('support-finance');
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      // Users can read and write their own document
+      allow read, write: if isUser(userId);
+      
+      // Super admins can read all user documents
+      allow read: if isSuperAdmin();
+    }
+    
+    // Sellers collection
+    match /sellers/{sellerId} {
+      // Authenticated users can read published sellers
+      allow read: if isSignedIn();
+      
+      // Sellers can read and write their own document
+      allow read, write: if isUser(sellerId) || isSuperAdmin();
+    }
+    
+    // Products collection
+    match /products/{productId} {
+      // Authenticated users can read published products
+      allow read: if isSignedIn();
+      
+      // Sellers can read and write their own products
+      allow read, write: if resource.data.sellerId == request.auth.uid || isSuperAdmin();
+    }
+    
+    // Orders collection
+    match /orders/{orderId} {
+      // Buyers can read their own orders
+      allow read: if isUser(resource.data.buyerId);
+      
+      // Sellers can read orders for their products
+      allow read: if isUser(resource.data.sellerId) || isSuperAdmin() || isSupportFinance();
+      
+      // No one can write directly to orders (handled by server)
+      allow write: if false;
+    }
+    
+    // Payments collection
+    match /payments/{paymentId} {
+      // Users can read their own payments
+      allow read: if isUser(resource.data.userId) || isSuperAdmin() || isSupportFinance();
+      
+      // No one can write directly to payments (handled by server)
+      allow write: if false;
+    }
+    
+    // Affiliates collection
+    match /affiliates/{affiliateId} {
+      // Affiliates can read their own stats
+      allow read: if isUser(affiliateId);
+      
+      // Sellers can read affiliates for their program
+      allow read: if isUser(resource.data.sellerId) || isSuperAdmin();
+      
+      // No one can write directly to affiliates (handled by server)
+      allow write: if false;
+    }
+    
+    // Clicks collection
+    match /clicks/{clickId} {
+      // Affiliates can read their own clicks
+      allow read: if isUser(resource.data.affiliateId) || isSuperAdmin();
+      
+      // No one can write directly to clicks (handled by server)
+      allow write: if false;
+    }
+    
+    // Payouts collection
+    match /payouts/{payoutId} {
+      // Users can read their own payouts
+      allow read: if isUser(resource.data.userId) || isSuperAdmin() || isSupportFinance();
+      
+      // No one can write directly to payouts (handled by server)
+      allow write: if false;
+    }
+    
+    // Coupons collection
+    match /coupons/{couponId} {
+      // Authenticated users can read published coupons
+      allow read: if isSignedIn();
+      
+      // Sellers can read and write their own coupons
+      allow read, write: if resource.data.sellerId == request.auth.uid || isSuperAdmin();
+    }
+    
+    // Stats collection
+    match /stats_daily/{statId} {
+      // Sellers can read their own stats
+      allow read: if isSeller() && resource.data.scope.sellerId == request.auth.uid;
+      
+      // Affiliates can read their own stats
+      allow read: if isAffiliate() && resource.data.scope.affiliateId == request.auth.uid;
+      
+      // Super admins can read all stats
+      allow read: if isSuperAdmin();
+      
+      // No one can write directly to stats (handled by server)
+      allow write: if false;
+    }
+    
+    // Support tickets collection
+    match /support_tickets/{ticketId} {
+      // Users can read their own tickets
+      allow read: if isUser(resource.data.userId) || isSuperAdmin() || isSupportFinance();
+      
+      // Support/Finance can read all tickets
+      allow read: if isSupportFinance() || isSuperAdmin();
+      
+      // Users can create and update their own tickets
+      allow create, update: if isUser(resource.data.userId);
+      
+      // Support/Finance can update all tickets
+      allow update: if isSupportFinance() || isSuperAdmin();
+    }
+    
+    // Audit logs collection
+    match /audit_logs/{logId} {
+      // Only super admins can read audit logs
+      allow read: if isSuperAdmin();
+      
+      // No one can write directly to audit logs (handled by server)
+      allow write: if false;
+    }
+    
+    // Download tokens collection
+    match /download_tokens/{tokenId} {
+      // No direct access to download tokens
+      allow read, write: if false;
+    }
+    
+    // File downloads collection
+    match /file_downloads/{downloadId} {
+      // No direct access to file downloads
+      allow read, write: if false;
+    }
+    
+    // Lessons subcollection
+    match /courses/{courseId}/lessons/{lessonId} {
+      // Authenticated users can read published lessons
+      allow read: if isSignedIn();
+      
+      // Course owners can read and write lessons
+      allow read, write: if isUser(resource.data.sellerId) || isSuperAdmin();
+    }
+    
+    // Lesson progress subcollection
+    match /lessons/{lessonId}/progress/{progressId} {
+      // Users can read their own progress
+      allow read: if isUser(resource.data.userId);
+      
+      // No one can write directly to progress (handled by server)
+      allow write: if false;
+    }
+  }
+}
