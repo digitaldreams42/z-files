@@ -143,7 +143,6 @@ export async function GET(req: NextRequest) {
     const tokenId = searchParams.get("tokenId");
     const fileId = searchParams.get("fileId");
     const productId = searchParams.get("productId");
-    const digitalGoodsId = searchParams.get("digitalGoodsId");
     const limit = parseInt(searchParams.get("limit") || "50");
 
     switch (action) {

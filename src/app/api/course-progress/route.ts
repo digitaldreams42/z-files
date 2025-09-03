@@ -130,7 +130,6 @@ export async function GET(req: NextRequest) {
     const action = searchParams.get("action");
     const courseId = searchParams.get("courseId");
     const lessonId = searchParams.get("lessonId");
-    const quizId = searchParams.get("quizId");
 
     switch (action) {
       case "progress":

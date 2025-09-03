@@ -10,7 +10,6 @@ export async function POST(req: NextRequest) {
   try {
     // Get user from Firebase Auth (if available)
     let userId: string | undefined;
-    let sessionId: string | undefined;
 
     const authHeader = req.headers.get("authorization");
     if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -22,7 +21,7 @@ export async function POST(req: NextRequest) {
     // Get session ID from cookies or generate a new one
     const cookieHeader = req.headers.get("cookie");
     const sessionCookie = cookieHeader?.match(/sessionId=([^;]+)/)?.[1];
-    sessionId = sessionCookie || uuidv4();
+    const sessionId = sessionCookie || uuidv4();
 
     // Parse request body
     const body = await req.json();
@@ -124,7 +123,6 @@ export async function GET(req: NextRequest) {
   try {
     // Get user from Firebase Auth (if available)
     let userId: string | undefined;
-    let sessionId: string | undefined;
 
     const authHeader = req.headers.get("authorization");
     if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -136,7 +134,7 @@ export async function GET(req: NextRequest) {
     // Get session ID from cookies
     const cookieHeader = req.headers.get("cookie");
     const sessionCookie = cookieHeader?.match(/sessionId=([^;]+)/)?.[1];
-    sessionId = sessionCookie;
+    const sessionId = sessionCookie;
 
     // Get query parameters
     const { searchParams } = new URL(req.url);

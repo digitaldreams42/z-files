@@ -6,7 +6,6 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-
 import {
   Select,
   SelectContent,
@@ -23,7 +22,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/AuthContext";
-import { getUsers, updateUser } from "@/lib/admin";
 import { User } from "@/lib/types";
 
 export default function UserManagement() {

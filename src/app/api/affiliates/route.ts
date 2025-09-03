@@ -271,7 +271,6 @@ export async function GET(req: NextRequest) {
     const sellerId = searchParams.get("sellerId");
     const linkId = searchParams.get("linkId");
     const slug = searchParams.get("slug");
-    const payoutId = searchParams.get("payoutId");
     const days = parseInt(searchParams.get("days") || "30");
     const limit = parseInt(searchParams.get("limit") || "50");
 

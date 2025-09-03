@@ -35,7 +35,6 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const reportType = searchParams.get("type") || "overview";
     const sellerId = searchParams.get("sellerId") || userId;
-    const productId = searchParams.get("productId") || undefined;
     const days = parseInt(searchParams.get("days") || "30");
 
     // Verify that non-admin users can only access their own data
@@ -43,7 +42,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    let result: any = {};
+    let result: Record<string, unknown> = {};
 
     switch (reportType) {
       case "overview":

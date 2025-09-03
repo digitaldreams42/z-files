@@ -75,10 +75,11 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function handleSubscriptionCreated(event: any) {
+async function handleSubscriptionCreated(event: PaymentEvent) {
   try {
     // Extract subscription data from the event
-    const subscriptionData = event.data.subscription;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const subscriptionData = (event.data as any).subscription;
 
     if (!subscriptionData) {
       console.error("Subscription data not found in event");
@@ -92,10 +93,11 @@ async function handleSubscriptionCreated(event: any) {
   }
 }
 
-async function handleSubscriptionUpdated(event: any) {
+async function handleSubscriptionUpdated(event: PaymentEvent) {
   try {
     // Extract subscription data from the event
-    const subscriptionData = event.data.subscription;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const subscriptionData = (event.data as any).subscription;
 
     if (!subscriptionData) {
       console.error("Subscription data not found in event");
@@ -123,10 +125,11 @@ async function handleSubscriptionUpdated(event: any) {
   }
 }
 
-async function handleSubscriptionDeleted(event: any) {
+async function handleSubscriptionDeleted(event: PaymentEvent) {
   try {
     // Extract subscription ID from the event
-    const subscriptionId = event.data.subscriptionId;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const subscriptionId = (event.data as any).subscriptionId;
 
     if (!subscriptionId) {
       console.error("Subscription ID not found in event");
@@ -145,10 +148,11 @@ async function handleSubscriptionDeleted(event: any) {
   }
 }
 
-async function handleInvoiceCreated(event: any) {
+async function handleInvoiceCreated(event: PaymentEvent) {
   try {
     // Extract invoice data from the event
-    const invoiceData = event.data.invoice;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const invoiceData = (event.data as any).invoice;
 
     if (!invoiceData) {
       console.error("Invoice data not found in event");
@@ -178,10 +182,11 @@ async function handleInvoiceCreated(event: any) {
   }
 }
 
-async function handleInvoicePaid(event: any) {
+async function handleInvoicePaid(event: PaymentEvent) {
   try {
     // Extract invoice data from the event
-    const invoiceData = event.data.invoice;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const invoiceData = (event.data as any).invoice;
 
     if (!invoiceData) {
       console.error("Invoice data not found in event");
@@ -201,10 +206,11 @@ async function handleInvoicePaid(event: any) {
   }
 }
 
-async function handleInvoicePaymentFailed(event: any) {
+async function handleInvoicePaymentFailed(event: PaymentEvent) {
   try {
     // Extract invoice data from the event
-    const invoiceData = event.data.invoice;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const invoiceData = (event.data as any).invoice;
 
     if (!invoiceData) {
       console.error("Invoice data not found in event");

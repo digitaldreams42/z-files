@@ -3,11 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useAuth } from "@/contexts/AuthContext";
-
 export default function AffiliateDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
-  const { currentUser } = useAuth();
+
   const router = useRouter();
 
   // Mock data for affiliate stats

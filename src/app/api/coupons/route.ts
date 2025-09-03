@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 
     // Parse request body
     const body = await req.json();
-    const { action, couponId, code, couponData, count, prefix } = body;
+        const { action, couponId, couponData, count, prefix } = body;
 
     if (!action) {
       return NextResponse.json(

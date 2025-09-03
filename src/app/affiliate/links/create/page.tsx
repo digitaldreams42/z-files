@@ -3,8 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useAuth } from "@/contexts/AuthContext";
-
 export default function CreateAffiliateLink() {
   const [product, setProduct] = useState("");
   const [commissionRate, setCommissionRate] = useState("");
@@ -12,7 +10,6 @@ export default function CreateAffiliateLink() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  const { currentUser } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

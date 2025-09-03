@@ -139,6 +139,7 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   try {
     // Get user from Firebase Auth (if available)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     let userId: string | undefined;
 
     const authHeader = req.headers.get("authorization");
@@ -153,6 +154,7 @@ export async function GET(req: NextRequest) {
     const action = searchParams.get("action");
     const productId = searchParams.get("productId");
     const sellerId = searchParams.get("sellerId");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const reviewId = searchParams.get("reviewId");
     const limit = parseInt(searchParams.get("limit") || "10");
 

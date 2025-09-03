@@ -3,11 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-
-
 export default function SuperAdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
-  
+
   const router = useRouter();
 
   // Mock data for platform stats

@@ -14,7 +14,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/AuthContext";
-import { getSellersForVerification, updateSeller } from "@/lib/admin";
 import { Seller } from "@/lib/types";
 
 export default function SellerVerification() {
