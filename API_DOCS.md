@@ -13,6 +13,7 @@ POST /api/auth/login
 ```
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -21,6 +22,7 @@ POST /api/auth/login
 ```
 
 **Response:**
+
 ```json
 {
   "user": {
@@ -40,6 +42,7 @@ POST /api/auth/register
 ```
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -49,6 +52,7 @@ POST /api/auth/register
 ```
 
 **Response:**
+
 ```json
 {
   "user": {
@@ -70,6 +74,7 @@ GET /api/users/{userId}
 ```
 
 **Response:**
+
 ```json
 {
   "uid": "user123",
@@ -90,6 +95,7 @@ PUT /api/users/{userId}
 ```
 
 **Request Body:**
+
 ```json
 {
   "displayName": "New Name",
@@ -98,6 +104,7 @@ PUT /api/users/{userId}
 ```
 
 **Response:**
+
 ```json
 {
   "uid": "user123",
@@ -120,6 +127,7 @@ GET /api/sellers/{sellerId}
 ```
 
 **Response:**
+
 ```json
 {
   "sellerId": "seller123",
@@ -167,6 +175,7 @@ PUT /api/sellers/{sellerId}
 ```
 
 **Request Body:**
+
 ```json
 {
   "profile": {
@@ -177,6 +186,7 @@ PUT /api/sellers/{sellerId}
 ```
 
 **Response:**
+
 ```json
 {
   "sellerId": "seller123",
@@ -226,12 +236,14 @@ GET /api/products
 ```
 
 **Query Parameters:**
+
 - `sellerId` (optional): Filter by seller
 - `type` (optional): Filter by product type
 - `limit` (optional): Number of products to return (default: 10)
 - `offset` (optional): Number of products to skip (default: 0)
 
 **Response:**
+
 ```json
 [
   {
@@ -260,6 +272,7 @@ GET /api/products/{productId}
 ```
 
 **Response:**
+
 ```json
 {
   "productId": "product123",
@@ -286,6 +299,7 @@ POST /api/products
 ```
 
 **Request Body:**
+
 ```json
 {
   "type": "digital",
@@ -299,6 +313,7 @@ POST /api/products
 ```
 
 **Response:**
+
 ```json
 {
   "productId": "product456",
@@ -325,6 +340,7 @@ PUT /api/products/{productId}
 ```
 
 **Request Body:**
+
 ```json
 {
   "title": "Updated Ebook",
@@ -333,6 +349,7 @@ PUT /api/products/{productId}
 ```
 
 **Response:**
+
 ```json
 {
   "productId": "product123",
@@ -359,6 +376,7 @@ DELETE /api/products/{productId}
 ```
 
 **Response:**
+
 ```json
 {
   "success": true
@@ -374,6 +392,7 @@ GET /api/orders
 ```
 
 **Query Parameters:**
+
 - `userId` (optional): Filter by user
 - `sellerId` (optional): Filter by seller
 - `status` (optional): Filter by order status
@@ -381,6 +400,7 @@ GET /api/orders
 - `offset` (optional): Number of orders to skip (default: 0)
 
 **Response:**
+
 ```json
 [
   {
@@ -395,7 +415,7 @@ GET /api/orders
       }
     ],
     "subtotal": 29.99,
-    "tax": 4.80,
+    "tax": 4.8,
     "fees": 2.99,
     "discounts": 0,
     "total": 37.78,
@@ -419,6 +439,7 @@ GET /api/orders/{orderId}
 ```
 
 **Response:**
+
 ```json
 {
   "orderId": "order123",
@@ -432,7 +453,7 @@ GET /api/orders/{orderId}
     }
   ],
   "subtotal": 29.99,
-  "tax": 4.80,
+  "tax": 4.8,
   "fees": 2.99,
   "discounts": 0,
   "total": 37.78,
@@ -455,6 +476,7 @@ POST /api/orders
 ```
 
 **Request Body:**
+
 ```json
 {
   "items": [
@@ -467,6 +489,7 @@ POST /api/orders
 ```
 
 **Response:**
+
 ```json
 {
   "orderId": "order456",
@@ -480,7 +503,7 @@ POST /api/orders
     }
   ],
   "subtotal": 29.99,
-  "tax": 4.80,
+  "tax": 4.8,
   "fees": 2.99,
   "discounts": 0,
   "total": 37.78,
@@ -505,6 +528,7 @@ GET /api/payments/{paymentId}
 ```
 
 **Response:**
+
 ```json
 {
   "paymentId": "payment123",
@@ -537,6 +561,7 @@ GET /api/affiliates/{affiliateId}
 ```
 
 **Response:**
+
 ```json
 {
   "affiliateId": "affiliate123",
@@ -559,6 +584,7 @@ POST /api/affiliates
 ```
 
 **Request Body:**
+
 ```json
 {
   "sellerId": "seller123",
@@ -567,6 +593,7 @@ POST /api/affiliates
 ```
 
 **Response:**
+
 ```json
 {
   "affiliateId": "affiliate456",
@@ -591,9 +618,11 @@ GET /api/analytics/sellers/{sellerId}
 ```
 
 **Query Parameters:**
+
 - `days` (optional): Number of days of data to return (default: 30)
 
 **Response:**
+
 ```json
 {
   "revenue": [

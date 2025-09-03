@@ -1,11 +1,11 @@
-import { User } from '@/lib/types';
+import { User } from "@/lib/types";
 
 export const ROLES = {
-  SUPER_ADMIN: 'super-admin',
-  SELLER: 'seller',
-  BUYER: 'buyer',
-  AFFILIATE: 'affiliate',
-  SUPPORT_FINANCE: 'support-finance',
+  SUPER_ADMIN: "super-admin",
+  SELLER: "seller",
+  BUYER: "buyer",
+  AFFILIATE: "affiliate",
+  SUPPORT_FINANCE: "support-finance",
 } as const;
 
 export const hasRole = (user: User | null, role: string): boolean => {
@@ -15,12 +15,12 @@ export const hasRole = (user: User | null, role: string): boolean => {
 
 export const hasAnyRole = (user: User | null, roles: string[]): boolean => {
   if (!user) return false;
-  return roles.some(role => user.roles?.includes(role));
+  return roles.some((role) => user.roles?.includes(role));
 };
 
 export const hasAllRoles = (user: User | null, roles: string[]): boolean => {
   if (!user) return false;
-  return roles.every(role => user.roles?.includes(role));
+  return roles.every((role) => user.roles?.includes(role));
 };
 
 export const isSuperAdmin = (user: User | null): boolean => {

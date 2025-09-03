@@ -1,16 +1,23 @@
-import { PaymentGateway, CreateCheckoutSessionInput, PaymentEvent, RefundResult, PayoutCreateParams, PayoutResult } from '@/lib/payments/payment.interface';
-import { MobileMoneyAdapter } from '@/lib/payments/mobileMoney.adapter';
-import { PaystackAdapter } from '@/lib/payments/paystack.adapter';
-import { FlutterwaveAdapter } from '@/lib/payments/flutterwave.adapter';
+import { FlutterwaveAdapter } from "@/lib/payments/flutterwave.adapter";
+import { MobileMoneyAdapter } from "@/lib/payments/mobileMoney.adapter";
+import {
+  CreateCheckoutSessionInput,
+  PaymentEvent,
+  PaymentGateway,
+  PayoutCreateParams,
+  PayoutResult,
+  RefundResult,
+} from "@/lib/payments/payment.interface";
+import { PaystackAdapter } from "@/lib/payments/paystack.adapter";
 
 export class PaymentService {
   private adapters: Map<string, PaymentGateway> = new Map();
 
   constructor() {
     // Initialize adapters
-    this.adapters.set('mobileMoney', new MobileMoneyAdapter());
-    this.adapters.set('paystack', new PaystackAdapter());
-    this.adapters.set('flutterwave', new FlutterwaveAdapter());
+    this.adapters.set("mobileMoney", new MobileMoneyAdapter());
+    this.adapters.set("paystack", new PaystackAdapter());
+    this.adapters.set("flutterwave", new FlutterwaveAdapter());
   }
 
   getAdapter(gateway: string): PaymentGateway {
@@ -21,7 +28,10 @@ export class PaymentService {
     return adapter;
   }
 
-  async createCheckoutSession(gateway: string, input: CreateCheckoutSessionInput) {
+  async createCheckoutSession(
+    gateway: string,
+    input: CreateCheckoutSessionInput
+  ) {
     const adapter = this.getAdapter(gateway);
     return await adapter.createCheckoutSession(input);
   }
@@ -31,12 +41,19 @@ export class PaymentService {
     return adapter.verifyWebhook(req);
   }
 
-  async refund(gateway: string, paymentId: string, amount?: number): Promise<RefundResult> {
+  async refund(
+    gateway: string,
+    paymentId: string,
+    amount?: number
+  ): Promise<RefundResult> {
     const adapter = this.getAdapter(gateway);
     return await adapter.refund(paymentId, amount);
   }
 
-  async payoutCreate(gateway: string, params: PayoutCreateParams): Promise<PayoutResult> {
+  async payoutCreate(
+    gateway: string,
+    params: PayoutCreateParams
+  ): Promise<PayoutResult> {
     const adapter = this.getAdapter(gateway);
     return await adapter.payoutCreate(params);
   }

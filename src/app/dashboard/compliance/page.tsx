@@ -1,16 +1,17 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { getSeller, updateSeller } from '@/lib/firestore';
-import { Seller } from '@/lib/types';
-import { validateTPIN } from '@/lib/tax-compliance';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useEffect, useState } from "react";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/contexts/AuthContext";
+import { getSeller, updateSeller } from "@/lib/firestore";
+import { validateTPIN } from "@/lib/tax-compliance";
+import { Seller } from "@/lib/types";
 
 export default function ComplianceSettings() {
   const { currentUser } = useAuth();
@@ -18,7 +19,7 @@ export default function ComplianceSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
-    tpin: '',
+    tpin: "",
     vatRate: 16, // Default VAT rate for Zambia
     applyVAT: true,
     refundWindowDays: 14,
@@ -32,21 +33,21 @@ export default function ComplianceSettings() {
 
   const fetchSellerData = async () => {
     if (!currentUser) return;
-    
+
     try {
       const sellerData = await getSeller(currentUser.uid);
       setSeller(sellerData);
-      
+
       if (sellerData) {
         setFormData({
-          tpin: sellerData.kyc.tpin || '',
+          tpin: sellerData.kyc.tpin || "",
           vatRate: sellerData.preferences.taxPolicy?.vatRate || 16,
           applyVAT: sellerData.preferences.taxPolicy?.applyVAT || true,
           refundWindowDays: sellerData.preferences.refundWindowDays || 14,
         });
       }
     } catch (error) {
-      console.error('Error fetching seller data:', error);
+      console.error("Error fetching seller data:", error);
     } finally {
       setLoading(false);
     }
@@ -54,26 +55,33 @@ export default function ComplianceSettings() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type } = e.target;
-    const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
-    setFormData(prev => ({ ...prev, [name]: name === 'vatRate' || name === 'refundWindowDays' ? parseInt(value) || 0 : val }));
+    const val =
+      type === "checkbox" ? (e.target as HTMLInputElement).checked : value;
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        name === "vatRate" || name === "refundWindowDays"
+          ? parseInt(value) || 0
+          : val,
+    }));
   };
 
   const handleSwitchChange = (name: string, checked: boolean) => {
-    setFormData(prev => ({ ...prev, [name]: checked }));
+    setFormData((prev) => ({ ...prev, [name]: checked }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser || !seller) return;
-    
+
     // Validate TPIN
     if (formData.tpin && !validateTPIN(formData.tpin)) {
-      alert('Please enter a valid TPIN (9 digits)');
+      alert("Please enter a valid TPIN (9 digits)");
       return;
     }
-    
+
     setSaving(true);
-    
+
     try {
       // Update seller preferences
       await updateSeller(currentUser.uid, {
@@ -91,11 +99,11 @@ export default function ComplianceSettings() {
           refundWindowDays: formData.refundWindowDays,
         },
       });
-      
-      alert('Compliance settings updated successfully');
+
+      alert("Compliance settings updated successfully");
     } catch (error) {
-      console.error('Error updating compliance settings:', error);
-      alert('Error updating compliance settings');
+      console.error("Error updating compliance settings:", error);
+      alert("Error updating compliance settings");
     } finally {
       setSaving(false);
     }
@@ -113,7 +121,7 @@ export default function ComplianceSettings() {
     <ProtectedRoute requiredRole="seller">
       <div className="container mx-auto py-8">
         <h1 className="text-3xl font-bold">Compliance Settings</h1>
-        
+
         <div className="mt-8">
           <Card>
             <CardHeader>
@@ -122,7 +130,9 @@ export default function ComplianceSettings() {
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
-                  <Label htmlFor="tpin">TPIN (Tax Payer Identification Number)</Label>
+                  <Label htmlFor="tpin">
+                    TPIN (Tax Payer Identification Number)
+                  </Label>
                   <Input
                     id="tpin"
                     name="tpin"
@@ -131,11 +141,11 @@ export default function ComplianceSettings() {
                     placeholder="Enter your 9-digit TPIN"
                     maxLength={9}
                   />
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="mt-1 text-sm text-gray-600">
                     Required for tax reporting and compliance
                   </p>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="applyVAT">Apply VAT to sales</Label>
@@ -147,10 +157,12 @@ export default function ComplianceSettings() {
                     id="applyVAT"
                     name="applyVAT"
                     checked={formData.applyVAT}
-                    onCheckedChange={(checked) => handleSwitchChange('applyVAT', checked)}
+                    onCheckedChange={(checked) =>
+                      handleSwitchChange("applyVAT", checked)
+                    }
                   />
                 </div>
-                
+
                 {formData.applyVAT && (
                   <div>
                     <Label htmlFor="vatRate">VAT Rate (%)</Label>
@@ -166,7 +178,7 @@ export default function ComplianceSettings() {
                     />
                   </div>
                 )}
-                
+
                 <div>
                   <Label htmlFor="refundWindowDays">Refund Window (days)</Label>
                   <Input
@@ -178,23 +190,33 @@ export default function ComplianceSettings() {
                     value={formData.refundWindowDays}
                     onChange={handleChange}
                   />
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="mt-1 text-sm text-gray-600">
                     Number of days customers have to request a refund
                   </p>
                 </div>
-                
-                <div className="bg-muted p-4 rounded-lg">
+
+                <div className="rounded-lg bg-muted p-4">
                   <h3 className="font-semibold">Compliance Notes</h3>
-                  <ul className="mt-2 text-sm text-muted-foreground list-disc pl-5 space-y-1">
-                    <li>TPIN is required for tax reporting and compliance with ZRA</li>
-                    <li>VAT is currently {formData.applyVAT ? 'enabled' : 'disabled'} at {formData.vatRate}%</li>
-                    <li>Refund window is set to {formData.refundWindowDays} days</li>
-                    <li>All changes are automatically saved to your seller profile</li>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                    <li>
+                      TPIN is required for tax reporting and compliance with ZRA
+                    </li>
+                    <li>
+                      VAT is currently{" "}
+                      {formData.applyVAT ? "enabled" : "disabled"} at{" "}
+                      {formData.vatRate}%
+                    </li>
+                    <li>
+                      Refund window is set to {formData.refundWindowDays} days
+                    </li>
+                    <li>
+                      All changes are automatically saved to your seller profile
+                    </li>
                   </ul>
                 </div>
-                
+
                 <Button type="submit" disabled={saving}>
-                  {saving ? 'Saving...' : 'Save Compliance Settings'}
+                  {saving ? "Saving..." : "Save Compliance Settings"}
                 </Button>
               </form>
             </CardContent>

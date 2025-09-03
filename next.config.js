@@ -7,11 +7,11 @@ const nextConfig = {
   // Enable image optimization
   images: {
     domains: [
-      'res.cloudinary.com', // Cloudinary
-      'firebasestorage.googleapis.com', // Firebase Storage
+      "res.cloudinary.com", // Cloudinary
+      "firebasestorage.googleapis.com", // Firebase Storage
     ],
   },
-  
+
   // Enable webpack optimizations
   webpack: (config) => {
     // Add support for WebAssembly
@@ -19,7 +19,7 @@ const nextConfig = {
       ...config.experiments,
       asyncWebAssembly: true,
     };
-    
+
     return config;
   },
 };

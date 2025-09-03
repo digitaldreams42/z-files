@@ -1,5 +1,6 @@
-import { handlePaystackWebhook } from '@/lib/payments/webhook.handler';
-import { NextRequest } from 'next/server';
+import { NextRequest } from "next/server";
+
+import { handlePaystackWebhook } from "@/lib/payments/webhook.handler";
 
 export async function POST(request: NextRequest) {
   return handlePaystackWebhook(request);

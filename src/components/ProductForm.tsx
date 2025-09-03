@@ -1,32 +1,34 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { 
-  Form, 
-  FormControl, 
-  FormDescription, 
-  FormField, 
-  FormItem, 
-  FormLabel, 
-  FormMessage 
-} from '@/components/ui/form';
-import { Product, ProductVariant } from '@/lib/types';
-import { createProduct, updateProduct } from '@/lib/firestore';
-import { useAuth } from '@/contexts/AuthContext';
-import { v4 as uuidv4 } from 'uuid';
+import { useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/contexts/AuthContext";
+import { createProduct, updateProduct } from "@/lib/firestore";
+import { Product, ProductVariant } from "@/lib/types";
 
 const productFormSchema = z.object({
-  title: z.string().min(1, 'Title is required'),
-  description: z.string().min(1, 'Description is required'),
-  price: z.number().min(0, 'Price must be a positive number'),
-  currency: z.enum(['ZMW', 'USD', 'NGN', 'KES']),
-  type: z.enum(['digital', 'course', 'subscription', 'service', 'physical']),
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  price: z.number().min(0, "Price must be a positive number"),
+  currency: z.enum(["ZMW", "USD", "NGN", "KES"]),
+  type: z.enum(["digital", "course", "subscription", "service", "physical"]),
   stock: z.number().optional(),
   media: z.array(z.string()).optional(),
 });
@@ -41,16 +43,18 @@ interface ProductFormProps {
 export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
   const { currentUser } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [variants, setVariants] = useState<ProductVariant[]>(product?.variants || []);
+  const [variants, setVariants] = useState<ProductVariant[]>(
+    product?.variants || []
+  );
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
     defaultValues: {
-      title: product?.title || '',
-      description: product?.description || '',
+      title: product?.title || "",
+      description: product?.description || "",
       price: product?.price || 0,
-      currency: product?.currency || 'ZMW',
-      type: product?.type || 'digital',
+      currency: product?.currency || "ZMW",
+      type: product?.type || "digital",
       stock: product?.stock,
       media: product?.media || [],
     },
@@ -58,10 +62,10 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
 
   async function onSubmit(data: ProductFormValues) {
     if (!currentUser) return;
-    
+
     setLoading(true);
     try {
-      const productData: Omit<Product, 'productId'> = {
+      const productData: Omit<Product, "productId"> = {
         sellerId: currentUser.uid,
         title: data.title,
         description: data.description,
@@ -77,10 +81,10 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
           description: data.description,
           keywords: [],
         },
-        status: 'draft',
+        status: "draft",
         createdAt: new Date(),
         updatedAt: new Date(),
-        slug: data.title.toLowerCase().replace(/\s+/g, '-'),
+        slug: data.title.toLowerCase().replace(/\s+/g, "-"),
       };
 
       if (product) {
@@ -96,7 +100,7 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
         onSubmitSuccess();
       }
     } catch (error) {
-      console.error('Error saving product:', error);
+      console.error("Error saving product:", error);
     } finally {
       setLoading(false);
     }
@@ -107,13 +111,17 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
       ...variants,
       {
         id: uuidv4(),
-        name: '',
+        name: "",
         price: 0,
       },
     ]);
   }
 
-  function updateVariant(index: number, field: keyof ProductVariant, value: string | number) {
+  function updateVariant(
+    index: number,
+    field: keyof ProductVariant,
+    value: string | number
+  ) {
     const newVariants = [...variants];
     newVariants[index] = {
       ...newVariants[index],
@@ -165,12 +173,14 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
               <FormItem>
                 <FormLabel>Price</FormLabel>
                 <FormControl>
-                  <Input 
-                    type="number" 
-                    step="0.01" 
-                    placeholder="0.00" 
-                    {...field} 
-                    onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    {...field}
+                    onChange={(e) =>
+                      field.onChange(parseFloat(e.target.value) || 0)
+                    }
                   />
                 </FormControl>
                 <FormMessage />
@@ -185,7 +195,7 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
               <FormItem>
                 <FormLabel>Currency</FormLabel>
                 <FormControl>
-                  <select 
+                  <select
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     {...field}
                   >
@@ -208,7 +218,7 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
             <FormItem>
               <FormLabel>Product Type</FormLabel>
               <FormControl>
-                <select 
+                <select
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   {...field}
                 >
@@ -224,7 +234,7 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
           )}
         />
 
-        {form.watch('type') === 'physical' && (
+        {form.watch("type") === "physical" && (
           <FormField
             control={form.control}
             name="stock"
@@ -232,11 +242,13 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
               <FormItem>
                 <FormLabel>Stock Quantity</FormLabel>
                 <FormControl>
-                  <Input 
-                    type="number" 
-                    placeholder="Enter stock quantity" 
-                    {...field} 
-                    onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                  <Input
+                    type="number"
+                    placeholder="Enter stock quantity"
+                    {...field}
+                    onChange={(e) =>
+                      field.onChange(parseInt(e.target.value) || 0)
+                    }
                   />
                 </FormControl>
                 <FormMessage />
@@ -252,14 +264,14 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
               Add Variant
             </Button>
           </div>
-          
+
           {variants.map((variant, index) => (
             <div key={variant.id} className="flex items-end space-x-4">
               <div className="flex-1">
                 <Input
                   placeholder="Variant name"
                   value={variant.name}
-                  onChange={(e) => updateVariant(index, 'name', e.target.value)}
+                  onChange={(e) => updateVariant(index, "name", e.target.value)}
                 />
               </div>
               <div className="w-32">
@@ -268,12 +280,18 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
                   step="0.01"
                   placeholder="Price"
                   value={variant.price}
-                  onChange={(e) => updateVariant(index, 'price', parseFloat(e.target.value) || 0)}
+                  onChange={(e) =>
+                    updateVariant(
+                      index,
+                      "price",
+                      parseFloat(e.target.value) || 0
+                    )
+                  }
                 />
               </div>
-              <Button 
-                type="button" 
-                variant="outline" 
+              <Button
+                type="button"
+                variant="outline"
                 size="icon"
                 onClick={() => removeVariant(index)}
               >
@@ -284,7 +302,11 @@ export function ProductForm({ product, onSubmitSuccess }: ProductFormProps) {
         </div>
 
         <Button type="submit" disabled={loading}>
-          {loading ? 'Saving...' : product ? 'Update Product' : 'Create Product'}
+          {loading
+            ? "Saving..."
+            : product
+              ? "Update Product"
+              : "Create Product"}
         </Button>
       </form>
     </Form>

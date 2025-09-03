@@ -1,5 +1,5 @@
 // Tax and compliance service
-import { Seller, Product, Order } from '@/lib/types';
+import { Order, Product, Seller } from "@/lib/types";
 
 // Calculate tax for an order
 export function calculateTax(order: Order, seller: Seller): number {
@@ -7,18 +7,18 @@ export function calculateTax(order: Order, seller: Seller): number {
   if (!seller.preferences.taxPolicy.applyVAT) {
     return 0;
   }
-  
+
   // Calculate VAT based on seller's VAT rate
   const vatRate = seller.preferences.taxPolicy.vatRate || 0;
   const taxAmount = (order.subtotal * vatRate) / 100;
-  
+
   return parseFloat(taxAmount.toFixed(2));
 }
 
 // Generate invoice data
 export function generateInvoiceData(order: Order, seller: Seller) {
   const taxAmount = calculateTax(order, seller);
-  
+
   const invoice = {
     invoiceNumber: `INV-${order.orderId.substring(0, 8)}`,
     issueDate: order.createdAt,
@@ -29,10 +29,10 @@ export function generateInvoiceData(order: Order, seller: Seller) {
       tpin: seller.kyc.tpin,
     },
     buyer: {
-      name: 'Customer Name', // Would come from user data
-      email: 'customer@example.com', // Would come from order data
+      name: "Customer Name", // Would come from user data
+      email: "customer@example.com", // Would come from order data
     },
-    items: order.items.map(item => ({
+    items: order.items.map((item) => ({
       description: `Product ${item.productId}`,
       quantity: item.quantity,
       unitPrice: item.price,
@@ -43,7 +43,7 @@ export function generateInvoiceData(order: Order, seller: Seller) {
     total: order.total,
     currency: order.currency,
   };
-  
+
   return invoice;
 }
 
@@ -59,13 +59,13 @@ export function validateTPIN(tpin: string): boolean {
 export function isKYCRequired(seller: Seller): boolean {
   // KYC might be required based on revenue thresholds or other factors
   // For now, we'll just check if KYC status is not approved
-  return seller.kyc.status !== 'approved';
+  return seller.kyc.status !== "approved";
 }
 
 // Generate refund policy text
 export function generateRefundPolicy(seller: Seller): string {
   const refundWindow = seller.preferences.refundWindowDays || 14;
-  
+
   return `Refund Policy:
 - All sales are final unless otherwise stated
 - Refunds may be requested within ${refundWindow} days of purchase

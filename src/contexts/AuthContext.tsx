@@ -1,12 +1,24 @@
-'use client';
+"use client";
 
-import { createContext, useContext, ReactNode, useState, useEffect } from 'react';
-import { auth } from '@/lib/firebase';
-import { db } from '@/lib/firebase';
-import { User as FirebaseUser } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { User } from '@/lib/types';
-import { login as loginService, register as registerService, logout as logoutService } from '@/lib/auth';
+import {
+  ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+import { User as FirebaseUser } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+
+import {
+  login as loginService,
+  logout as logoutService,
+  register as registerService,
+} from "@/lib/auth";
+import { auth } from "@/lib/firebase";
+import { db } from "@/lib/firebase";
+import { User } from "@/lib/types";
 
 interface AuthContextType {
   currentUser: User | null;
@@ -21,7 +33,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }
@@ -41,17 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (user) {
         try {
           // Check if db is properly initialized
-          if (db && typeof db.collection === 'function') {
+          if (db && typeof db.collection === "function") {
             // Try to fetch user data from Firestore
             try {
-              const userDoc = await getDoc(doc(db, 'users', user.uid));
+              const userDoc = await getDoc(doc(db, "users", user.uid));
               let userData: User;
-              
+
               if (userDoc.exists()) {
                 const userDataFromDB = userDoc.data();
                 userData = {
                   uid: user.uid,
-                  email: user.email || '',
+                  email: user.email || "",
                   displayName: user.displayName,
                   photoURL: user.photoURL,
                   emailVerified: user.emailVerified,
@@ -63,21 +75,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 // Create a basic user object if not found in Firestore
                 userData = {
                   uid: user.uid,
-                  email: user.email || '',
+                  email: user.email || "",
                   displayName: user.displayName,
                   photoURL: user.photoURL,
                   emailVerified: user.emailVerified,
                   roles: [],
                 };
               }
-              
+
               setCurrentUser(userData);
             } catch (dbError) {
-              console.warn('Firestore error, using basic user data:', dbError);
+              console.warn("Firestore error, using basic user data:", dbError);
               // Fallback to basic user object
               const userData: User = {
                 uid: user.uid,
-                email: user.email || '',
+                email: user.email || "",
                 displayName: user.displayName,
                 photoURL: user.photoURL,
                 emailVerified: user.emailVerified,
@@ -87,10 +99,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
           } else {
             // Fallback when Firestore is not available
-            console.warn('Firestore not available, using basic user data');
+            console.warn("Firestore not available, using basic user data");
             const userData: User = {
               uid: user.uid,
-              email: user.email || '',
+              email: user.email || "",
               displayName: user.displayName,
               photoURL: user.photoURL,
               emailVerified: user.emailVerified,
@@ -99,11 +111,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setCurrentUser(userData);
           }
         } catch (error) {
-          console.error('Error in auth state change:', error);
+          console.error("Error in auth state change:", error);
           // Fallback to basic user object
           const userData: User = {
-            uid: user?.uid || '',
-            email: user?.email || '',
+            uid: user?.uid || "",
+            email: user?.email || "",
             displayName: user?.displayName || null,
             photoURL: user?.photoURL || null,
             emailVerified: user?.emailVerified || false,
@@ -123,12 +135,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function login(email: string, password: string) {
     try {
       if (!auth || !auth.signInWithEmailAndPassword) {
-        throw new Error('Firebase auth not initialized');
+        throw new Error("Firebase auth not initialized");
       }
       // Use the actual Firebase auth service
       await loginService(email, password);
     } catch (error) {
-      console.error('Login error:', error);
+      console.error("Login error:", error);
       throw error;
     }
   }
@@ -136,11 +148,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function logout() {
     try {
       if (!auth || !auth.signOut) {
-        throw new Error('Firebase auth not initialized');
+        throw new Error("Firebase auth not initialized");
       }
       await logoutService();
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error("Logout error:", error);
       throw error;
     }
   }
@@ -148,11 +160,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function register(email: string, password: string) {
     try {
       if (!auth || !auth.createUserWithEmailAndPassword) {
-        throw new Error('Firebase auth not initialized');
+        throw new Error("Firebase auth not initialized");
       }
       await registerService(email, password);
     } catch (error) {
-      console.error('Registration error:', error);
+      console.error("Registration error:", error);
       throw error;
     }
   }

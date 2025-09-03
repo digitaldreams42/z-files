@@ -1,8 +1,8 @@
 // Import the functions you need from the SDKs you need
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
+import { getApp, getApps, initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -13,7 +13,7 @@ const firebaseConfig = {
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 // Initialize Firebase with better error handling
@@ -28,32 +28,32 @@ try {
     db = getFirestore(app);
     storage = getStorage(app);
   } else {
-    console.warn('Invalid Firebase API key, using mock services');
-    throw new Error('Invalid API key');
+    console.warn("Invalid Firebase API key, using mock services");
+    throw new Error("Invalid API key");
   }
 } catch (error) {
-  console.warn('Firebase initialization error, using mock services:', error);
+  console.warn("Firebase initialization error, using mock services:", error);
   // Create mock objects for development
-  app = { name: 'mock-app' };
-  auth = { 
+  app = { name: "mock-app" };
+  auth = {
     currentUser: null,
     onAuthStateChanged: (callback: any) => {
       callback(null);
       return () => {};
-    }
+    },
   };
-  db = { 
+  db = {
     collection: () => ({
       where: () => ({ where: () => ({ where: () => ({}) }) }),
-      orderBy: () => ({ limit: () => ({}) })
+      orderBy: () => ({ limit: () => ({}) }),
     }),
-    doc: () => ({})
+    doc: () => ({}),
   };
-  storage = { 
+  storage = {
     ref: () => ({
-      getDownloadURL: () => Promise.resolve(''),
+      getDownloadURL: () => Promise.resolve(""),
       put: () => Promise.resolve({}),
-    })
+    }),
   };
 }
 

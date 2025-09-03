@@ -1,25 +1,28 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { useRouter, useParams } from 'next/navigation';
-import { getCourse, getLessonProgress } from '@/lib/firestore';
-import { Course, Lesson, LessonProgress } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
-import { updateLessonProgress } from '@/lib/firestore';
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { useAuth } from "@/contexts/AuthContext";
+import { getCourse, getLessonProgress } from "@/lib/firestore";
+import { updateLessonProgress } from "@/lib/firestore";
+import { Course, Lesson, LessonProgress } from "@/lib/types";
 
 export default function CoursePlayer() {
   const { currentUser } = useAuth();
   const router = useRouter();
   const params = useParams();
   const courseId = params.courseId as string;
-  
+
   const [course, setCourse] = useState<Course | null>(null);
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
-  const [lessonProgress, setLessonProgress] = useState<Record<string, LessonProgress>>({});
+  const [lessonProgress, setLessonProgress] = useState<
+    Record<string, LessonProgress>
+  >({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,52 +33,54 @@ export default function CoursePlayer() {
 
   const fetchCourse = async () => {
     if (!courseId || !currentUser) return;
-    
+
     try {
       // Fetch course data
       // In a real implementation, this would come from Firestore
       // For now, we'll create mock data
       const mockCourse: Course = {
         id: courseId,
-        title: 'Introduction to Web Development',
-        description: 'Learn the fundamentals of web development',
-        thumbnail: '/placeholder-course.jpg',
+        title: "Introduction to Web Development",
+        description: "Learn the fundamentals of web development",
+        thumbnail: "/placeholder-course.jpg",
         curriculum: [
           {
-            id: 'section1',
-            title: 'HTML Basics',
+            id: "section1",
+            title: "HTML Basics",
             lessons: [
               {
-                id: 'lesson1',
-                title: 'Introduction to HTML',
-                type: 'text',
-                content: 'HTML is the standard markup language for documents designed to be displayed in a web browser.',
+                id: "lesson1",
+                title: "Introduction to HTML",
+                type: "text",
+                content:
+                  "HTML is the standard markup language for documents designed to be displayed in a web browser.",
               },
               {
-                id: 'lesson2',
-                title: 'HTML Elements',
-                type: 'text',
-                content: 'HTML elements are the building blocks of HTML pages.',
+                id: "lesson2",
+                title: "HTML Elements",
+                type: "text",
+                content: "HTML elements are the building blocks of HTML pages.",
               },
             ],
           },
           {
-            id: 'section2',
-            title: 'CSS Styling',
+            id: "section2",
+            title: "CSS Styling",
             lessons: [
               {
-                id: 'lesson3',
-                title: 'Introduction to CSS',
-                type: 'text',
-                content: 'CSS is a stylesheet language used to describe the presentation of a document written in HTML.',
+                id: "lesson3",
+                title: "Introduction to CSS",
+                type: "text",
+                content:
+                  "CSS is a stylesheet language used to describe the presentation of a document written in HTML.",
               },
             ],
           },
         ],
       };
-      
+
       setCourse(mockCourse);
-      
+
       // Fetch lesson progress
       // In a real implementation, this would come from Firestore
       // For now, we'll create mock progress
@@ -84,10 +89,10 @@ export default function CoursePlayer() {
         lesson2: { completed: false, timestamp: null },
         lesson3: { completed: false, timestamp: null },
       };
-      
+
       setLessonProgress(mockProgress);
     } catch (error) {
-      console.error('Error fetching course:', error);
+      console.error("Error fetching course:", error);
     } finally {
       setLoading(false);
     }
@@ -95,38 +100,39 @@ export default function CoursePlayer() {
 
   const markLessonComplete = async () => {
     if (!course || !currentUser) return;
-    
-    const currentLesson = course.curriculum[currentSectionIndex].lessons[currentLessonIndex];
-    
+
+    const currentLesson =
+      course.curriculum[currentSectionIndex].lessons[currentLessonIndex];
+
     try {
       // Update progress in Firestore
       // In a real implementation, this would be an actual Firestore call
       // await updateLessonProgress(currentUser.uid, currentLesson.id, { completed: true, timestamp: new Date() });
-      
+
       // Update local state
-      setLessonProgress(prev => ({
+      setLessonProgress((prev) => ({
         ...prev,
-        [currentLesson.id]: { completed: true, timestamp: new Date() }
+        [currentLesson.id]: { completed: true, timestamp: new Date() },
       }));
-      
+
       // Move to next lesson if available
       goToNextLesson();
     } catch (error) {
-      console.error('Error marking lesson complete:', error);
+      console.error("Error marking lesson complete:", error);
     }
   };
 
   const goToNextLesson = () => {
     if (!course) return;
-    
+
     const currentSection = course.curriculum[currentSectionIndex];
-    
+
     if (currentLessonIndex < currentSection.lessons.length - 1) {
       // Move to next lesson in same section
-      setCurrentLessonIndex(prev => prev + 1);
+      setCurrentLessonIndex((prev) => prev + 1);
     } else if (currentSectionIndex < course.curriculum.length - 1) {
       // Move to first lesson of next section
-      setCurrentSectionIndex(prev => prev + 1);
+      setCurrentSectionIndex((prev) => prev + 1);
       setCurrentLessonIndex(0);
     }
   };
@@ -134,7 +140,7 @@ export default function CoursePlayer() {
   const goToPreviousLesson = () => {
     if (currentLessonIndex > 0) {
       // Move to previous lesson in same section
-      setCurrentLessonIndex(prev => prev - 1);
+      setCurrentLessonIndex((prev) => prev - 1);
     } else if (currentSectionIndex > 0) {
       // Move to last lesson of previous section
       const prevSectionIndex = currentSectionIndex - 1;
@@ -159,8 +165,13 @@ export default function CoursePlayer() {
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold">Course Not Found</h1>
-          <p className="mt-2 text-gray-600">The requested course does not exist.</p>
-          <Button onClick={() => router.push('/dashboard/library')} className="mt-4">
+          <p className="mt-2 text-gray-600">
+            The requested course does not exist.
+          </p>
+          <Button
+            onClick={() => router.push("/dashboard/library")}
+            className="mt-4"
+          >
             Back to Library
           </Button>
         </div>
@@ -170,11 +181,17 @@ export default function CoursePlayer() {
 
   const currentSection = course.curriculum[currentSectionIndex];
   const currentLesson = currentSection.lessons[currentLessonIndex];
-  
+
   // Calculate overall progress
-  const totalLessons = course.curriculum.reduce((total, section) => total + section.lessons.length, 0);
-  const completedLessons = Object.values(lessonProgress).filter(progress => progress.completed).length;
-  const progressPercentage = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
+  const totalLessons = course.curriculum.reduce(
+    (total, section) => total + section.lessons.length,
+    0
+  );
+  const completedLessons = Object.values(lessonProgress).filter(
+    (progress) => progress.completed
+  ).length;
+  const progressPercentage =
+    totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
 
   return (
     <div className="container mx-auto py-8">
@@ -182,15 +199,17 @@ export default function CoursePlayer() {
         <h1 className="text-3xl font-bold">{course.title}</h1>
         <p className="mt-2 text-gray-600">{course.description}</p>
       </div>
-      
+
       <div className="mb-6">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Course Progress</span>
-          <span className="text-sm font-medium">{Math.round(progressPercentage)}%</span>
+          <span className="text-sm font-medium">
+            {Math.round(progressPercentage)}%
+          </span>
         </div>
         <Progress value={progressPercentage} className="mt-2" />
       </div>
-      
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Curriculum Sidebar */}
         <div className="lg:col-span-1">
@@ -203,33 +222,38 @@ export default function CoursePlayer() {
                 {course.curriculum.map((section, sectionIdx) => (
                   <div key={section.id}>
                     <h3 className="font-semibold">{section.title}</h3>
-                    <div className="mt-2 ml-4 space-y-2">
+                    <div className="ml-4 mt-2 space-y-2">
                       {section.lessons.map((lesson, lessonIdx) => {
-                        const isCurrent = sectionIdx === currentSectionIndex && lessonIdx === currentLessonIndex;
-                        const isCompleted = lessonProgress[lesson.id]?.completed;
-                        
+                        const isCurrent =
+                          sectionIdx === currentSectionIndex &&
+                          lessonIdx === currentLessonIndex;
+                        const isCompleted =
+                          lessonProgress[lesson.id]?.completed;
+
                         return (
                           <div
                             key={lesson.id}
                             className={`flex cursor-pointer items-center rounded p-2 ${
-                              isCurrent 
-                                ? 'bg-primary text-primary-foreground' 
-                                : isCompleted 
-                                  ? 'bg-green-100 text-green-800' 
-                                  : 'hover:bg-muted'
+                              isCurrent
+                                ? "bg-primary text-primary-foreground"
+                                : isCompleted
+                                  ? "bg-green-100 text-green-800"
+                                  : "hover:bg-muted"
                             }`}
                             onClick={() => {
                               setCurrentSectionIndex(sectionIdx);
                               setCurrentLessonIndex(lessonIdx);
                             }}
                           >
-                            <div className={`mr-2 h-4 w-4 rounded-full border ${
-                              isCompleted 
-                                ? 'bg-green-500' 
-                                : isCurrent 
-                                  ? 'bg-primary-foreground' 
-                                  : 'bg-white'
-                            }`}></div>
+                            <div
+                              className={`mr-2 h-4 w-4 rounded-full border ${
+                                isCompleted
+                                  ? "bg-green-500"
+                                  : isCurrent
+                                    ? "bg-primary-foreground"
+                                    : "bg-white"
+                              }`}
+                            ></div>
                             <span className="text-sm">{lesson.title}</span>
                           </div>
                         );
@@ -241,7 +265,7 @@ export default function CoursePlayer() {
             </CardContent>
           </Card>
         </div>
-        
+
         {/* Lesson Content */}
         <div className="lg:col-span-2">
           <Card>
@@ -249,13 +273,13 @@ export default function CoursePlayer() {
               <CardTitle>{currentLesson.title}</CardTitle>
             </CardHeader>
             <CardContent>
-              {currentLesson.type === 'text' && (
+              {currentLesson.type === "text" && (
                 <div className="prose max-w-none">
                   <p>{currentLesson.content}</p>
                 </div>
               )}
-              
-              {currentLesson.type === 'video' && (
+
+              {currentLesson.type === "video" && (
                 <div className="aspect-video w-full bg-black">
                   {currentLesson.videoUrl ? (
                     <iframe
@@ -271,40 +295,40 @@ export default function CoursePlayer() {
                   )}
                 </div>
               )}
-              
-              {currentLesson.type === 'quiz' && (
+
+              {currentLesson.type === "quiz" && (
                 <div className="space-y-4">
                   <p>Quiz content would appear here</p>
                   {/* Quiz implementation would go here */}
                 </div>
               )}
-              
-              {currentLesson.type === 'download' && (
+
+              {currentLesson.type === "download" && (
                 <div className="space-y-4">
                   <p>Downloadable content would appear here</p>
                   <Button>Download Resource</Button>
                 </div>
               )}
-              
+
               <div className="mt-8 flex justify-between">
                 <Button
                   onClick={goToPreviousLesson}
-                  disabled={currentSectionIndex === 0 && currentLessonIndex === 0}
+                  disabled={
+                    currentSectionIndex === 0 && currentLessonIndex === 0
+                  }
                   variant="outline"
                 >
                   Previous
                 </Button>
-                
+
                 {lessonProgress[currentLesson.id]?.completed ? (
                   <Button disabled className="bg-green-500 hover:bg-green-600">
                     Completed
                   </Button>
                 ) : (
-                  <Button onClick={markLessonComplete}>
-                    Mark Complete
-                  </Button>
+                  <Button onClick={markLessonComplete}>Mark Complete</Button>
                 )}
-                
+
                 <Button
                   onClick={goToNextLesson}
                   disabled={

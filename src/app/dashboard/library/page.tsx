@@ -1,12 +1,13 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { getOrdersByBuyer } from '@/lib/firestore';
-import { Order, Product } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useEffect, useState } from "react";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/contexts/AuthContext";
+import { getOrdersByBuyer } from "@/lib/firestore";
+import { Order, Product } from "@/lib/types";
 
 export default function Library() {
   const { currentUser } = useAuth();
@@ -21,14 +22,14 @@ export default function Library() {
 
   const fetchOrders = async () => {
     if (!currentUser) return;
-    
+
     try {
       const buyerOrders = await getOrdersByBuyer(currentUser.uid);
       // Filter for paid orders only
-      const paidOrders = buyerOrders.filter(order => order.status === 'paid');
+      const paidOrders = buyerOrders.filter((order) => order.status === "paid");
       setOrders(paidOrders);
     } catch (error) {
-      console.error('Error fetching orders:', error);
+      console.error("Error fetching orders:", error);
     } finally {
       setLoading(false);
     }
@@ -46,12 +47,19 @@ export default function Library() {
     <ProtectedRoute>
       <div className="container mx-auto py-8">
         <h1 className="text-3xl font-bold">My Library</h1>
-        <p className="mt-2 text-gray-600">Access your purchased products and downloads.</p>
-        
+        <p className="mt-2 text-gray-600">
+          Access your purchased products and downloads.
+        </p>
+
         {orders.length === 0 ? (
           <div className="mt-8 text-center">
-            <p className="text-gray-500">You haven't purchased any products yet.</p>
-            <Button onClick={() => window.location.href = '/'} className="mt-4">
+            <p className="text-gray-500">
+              You haven't purchased any products yet.
+            </p>
+            <Button
+              onClick={() => (window.location.href = "/")}
+              className="mt-4"
+            >
               Browse Products
             </Button>
           </div>
@@ -65,10 +73,14 @@ export default function Library() {
                 <CardContent>
                   <div className="space-y-4">
                     <div>
-                      <p className="text-sm text-gray-600">Purchased on {order.createdAt.toLocaleDateString()}</p>
-                      <p className="text-lg font-semibold">{order.currency} {order.total.toFixed(2)}</p>
+                      <p className="text-sm text-gray-600">
+                        Purchased on {order.createdAt.toLocaleDateString()}
+                      </p>
+                      <p className="text-lg font-semibold">
+                        {order.currency} {order.total.toFixed(2)}
+                      </p>
                     </div>
-                    
+
                     <div>
                       <h4 className="font-medium">Items:</h4>
                       <ul className="mt-2 space-y-1">
@@ -79,10 +91,8 @@ export default function Library() {
                         ))}
                       </ul>
                     </div>
-                    
-                    <Button className="w-full">
-                      Access Content
-                    </Button>
+
+                    <Button className="w-full">Access Content</Button>
                   </div>
                 </CardContent>
               </Card>

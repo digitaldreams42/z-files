@@ -1,43 +1,46 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
-import { createAffiliate } from '@/lib/firestore';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/contexts/AuthContext";
+import { createAffiliate } from "@/lib/firestore";
 
 export default function AffiliateRegistration() {
   const { currentUser } = useAuth();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    website: '',
-    experience: '',
-    audience: '',
+    website: "",
+    experience: "",
+    audience: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
-    
+
     setLoading(true);
-    
+
     try {
       // Create affiliate record
       await createAffiliate(`aff_${currentUser.uid}`, {
         userId: currentUser.uid,
-        sellerId: '', // This would be set when they join a specific affiliate program
-        status: 'pending',
+        sellerId: "", // This would be set when they join a specific affiliate program
+        status: "pending",
         termsAcceptedAt: new Date(),
         defaultRate: 0.1, // 10% default commission rate
         payouts: {
@@ -45,11 +48,11 @@ export default function AffiliateRegistration() {
           paid: 0,
         },
       });
-      
+
       // Redirect to affiliate dashboard
-      router.push('/dashboard/affiliate');
+      router.push("/dashboard/affiliate");
     } catch (error) {
-      console.error('Error registering as affiliate:', error);
+      console.error("Error registering as affiliate:", error);
     } finally {
       setLoading(false);
     }
@@ -58,7 +61,7 @@ export default function AffiliateRegistration() {
   return (
     <ProtectedRoute>
       <div className="container mx-auto py-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="mx-auto max-w-2xl">
           <Card>
             <CardHeader>
               <CardTitle>Become an Affiliate</CardTitle>
@@ -76,9 +79,11 @@ export default function AffiliateRegistration() {
                     required
                   />
                 </div>
-                
+
                 <div>
-                  <Label htmlFor="experience">Affiliate Marketing Experience</Label>
+                  <Label htmlFor="experience">
+                    Affiliate Marketing Experience
+                  </Label>
                   <Textarea
                     id="experience"
                     name="experience"
@@ -88,7 +93,7 @@ export default function AffiliateRegistration() {
                     rows={4}
                   />
                 </div>
-                
+
                 <div>
                   <Label htmlFor="audience">Your Target Audience</Label>
                   <Textarea
@@ -100,17 +105,19 @@ export default function AffiliateRegistration() {
                     rows={4}
                   />
                 </div>
-                
-                <div className="bg-muted p-4 rounded-lg">
+
+                <div className="rounded-lg bg-muted p-4">
                   <h3 className="font-semibold">Affiliate Terms</h3>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    By registering as an affiliate, you agree to promote products ethically and in accordance with our terms.
-                    Commission rates vary by product, with a typical range of 5-20%.
+                    By registering as an affiliate, you agree to promote
+                    products ethically and in accordance with our terms.
+                    Commission rates vary by product, with a typical range of
+                    5-20%.
                   </p>
                 </div>
-                
+
                 <Button type="submit" disabled={loading} className="w-full">
-                  {loading ? 'Processing...' : 'Apply to Become an Affiliate'}
+                  {loading ? "Processing..." : "Apply to Become an Affiliate"}
                 </Button>
               </form>
             </CardContent>

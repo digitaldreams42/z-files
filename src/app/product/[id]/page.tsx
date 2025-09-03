@@ -1,11 +1,13 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { Product } from '@/lib/types';
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { doc, getDoc } from "firebase/firestore";
+
+import { useAuth } from "@/contexts/AuthContext";
+import { db } from "@/lib/firebase";
+import { Product } from "@/lib/types";
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const [product, setProduct] = useState<Product | null>(null);
@@ -17,15 +19,15 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const productDoc = await getDoc(doc(db, 'products', params.id));
+        const productDoc = await getDoc(doc(db, "products", params.id));
         if (productDoc.exists()) {
           setProduct({ id: productDoc.id, ...productDoc.data() } as Product);
         } else {
           // Product not found
-          router.push('/404');
+          router.push("/404");
         }
       } catch (error) {
-        console.error('Error fetching product:', error);
+        console.error("Error fetching product:", error);
       } finally {
         setLoading(false);
       }
@@ -44,21 +46,25 @@ export default function ProductPage({ params }: { params: { id: string } }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600"></div>
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="h-32 w-32 animate-spin rounded-full border-b-2 border-indigo-600"></div>
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900">Product Not Found</h1>
-          <p className="mt-2 text-gray-600">The product you're looking for doesn't exist or has been removed.</p>
+          <h1 className="text-3xl font-bold text-gray-900">
+            Product Not Found
+          </h1>
+          <p className="mt-2 text-gray-600">
+            The product you're looking for doesn't exist or has been removed.
+          </p>
           <button
-            onClick={() => router.push('/')}
-            className="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            onClick={() => router.push("/")}
+            className="mt-4 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           >
             Back to Home
           </button>
@@ -69,8 +75,8 @@ export default function ProductPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
-        <div className="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
           {/* Product Image */}
           <div className="flex flex-col-reverse">
             <div className="w-full">
@@ -78,31 +84,41 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                 <img
                   src={product.media[0]}
                   alt={product.title}
-                  className="w-full h-full object-center object-cover rounded-lg"
+                  className="h-full w-full rounded-lg object-cover object-center"
                 />
               ) : (
-                <div className="bg-gray-200 border-2 border-dashed rounded-xl w-full h-96" />
+                <div className="h-96 w-full rounded-xl border-2 border-dashed bg-gray-200" />
               )}
             </div>
           </div>
 
           {/* Product Info */}
-          <div className="mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
-            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">{product.title}</h1>
+          <div className="mt-10 px-4 sm:mt-16 sm:px-0 lg:mt-0">
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+              {product.title}
+            </h1>
 
             <div className="mt-3">
               <h2 className="sr-only">Product information</h2>
-              <p className="text-3xl text-gray-900">ZMW {product.price.toFixed(2)}</p>
+              <p className="text-3xl text-gray-900">
+                ZMW {product.price.toFixed(2)}
+              </p>
             </div>
 
             <div className="mt-6">
               <h3 className="sr-only">Description</h3>
-              <div className="text-base text-gray-700" dangerouslySetInnerHTML={{ __html: product.description }} />
+              <div
+                className="text-base text-gray-700"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+              />
             </div>
 
             <div className="mt-6">
               <div className="flex items-center">
-                <label htmlFor="quantity" className="mr-3 text-sm font-medium text-gray-900">
+                <label
+                  htmlFor="quantity"
+                  className="mr-3 text-sm font-medium text-gray-900"
+                >
                   Quantity
                 </label>
                 <select
@@ -121,10 +137,10 @@ export default function ProductPage({ params }: { params: { id: string } }) {
               </div>
             </div>
 
-            <div className="mt-10 flex sm:flex-col1">
+            <div className="sm:flex-col1 mt-10 flex">
               <button
                 type="button"
-                className="flex max-w-xs flex-1 items-center justify-center rounded-md border border-transparent bg-indigo-600 py-3 px-8 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 sm:w-full"
+                className="flex max-w-xs flex-1 items-center justify-center rounded-md border border-transparent bg-indigo-600 px-8 py-3 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 sm:w-full"
                 onClick={handleAddToCart}
               >
                 Add to cart

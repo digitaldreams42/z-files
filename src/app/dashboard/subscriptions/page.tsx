@@ -1,63 +1,79 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { Product } from '@/lib/types';
-import { createSubscriptionPlan } from '@/lib/subscriptions';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useState } from "react";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useAuth } from "@/contexts/AuthContext";
+import { createSubscriptionPlan } from "@/lib/subscriptions";
+import { Product } from "@/lib/types";
 
 export default function SubscriptionManagement() {
   const { currentUser } = useAuth();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    productId: '',
-    name: '',
-    interval: 'month',
+    productId: "",
+    name: "",
+    interval: "month",
     intervalCount: 1,
     trialDays: 0,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: name === 'intervalCount' || name === 'trialDays' ? parseInt(value) || 0 : value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        name === "intervalCount" || name === "trialDays"
+          ? parseInt(value) || 0
+          : value,
+    }));
   };
 
   const handleSelectChange = (name: string, value: string) => {
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
-    
+
     setLoading(true);
-    
+
     try {
       // Create subscription plan
-      const subscriptionPlan = await createSubscriptionPlan(formData.productId, {
-        name: formData.name,
-        interval: formData.interval as 'day' | 'week' | 'month' | 'year',
-        intervalCount: formData.intervalCount,
-        trialDays: formData.trialDays,
-      });
-      
-      console.log('Subscription plan created:', subscriptionPlan);
-      
+      const subscriptionPlan = await createSubscriptionPlan(
+        formData.productId,
+        {
+          name: formData.name,
+          interval: formData.interval as "day" | "week" | "month" | "year",
+          intervalCount: formData.intervalCount,
+          trialDays: formData.trialDays,
+        }
+      );
+
+      console.log("Subscription plan created:", subscriptionPlan);
+
       // Reset form
       setFormData({
-        productId: '',
-        name: '',
-        interval: 'month',
+        productId: "",
+        name: "",
+        interval: "month",
         intervalCount: 1,
         trialDays: 0,
       });
     } catch (error) {
-      console.error('Error creating subscription plan:', error);
+      console.error("Error creating subscription plan:", error);
     } finally {
       setLoading(false);
     }
@@ -67,7 +83,7 @@ export default function SubscriptionManagement() {
     <ProtectedRoute requiredRole="seller">
       <div className="container mx-auto py-8">
         <h1 className="text-3xl font-bold">Subscription Management</h1>
-        
+
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
             <Card>
@@ -78,10 +94,12 @@ export default function SubscriptionManagement() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
                     <Label htmlFor="productId">Product</Label>
-                    <Select 
-                      name="productId" 
-                      value={formData.productId} 
-                      onValueChange={(value) => handleSelectChange('productId', value)}
+                    <Select
+                      name="productId"
+                      value={formData.productId}
+                      onValueChange={(value) =>
+                        handleSelectChange("productId", value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select a product" />
@@ -94,7 +112,7 @@ export default function SubscriptionManagement() {
                       </SelectContent>
                     </Select>
                   </div>
-                  
+
                   <div>
                     <Label htmlFor="name">Plan Name</Label>
                     <Input
@@ -106,14 +124,16 @@ export default function SubscriptionManagement() {
                       required
                     />
                   </div>
-                  
+
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="interval">Billing Interval</Label>
-                      <Select 
-                        name="interval" 
-                        value={formData.interval} 
-                        onValueChange={(value) => handleSelectChange('interval', value)}
+                      <Select
+                        name="interval"
+                        value={formData.interval}
+                        onValueChange={(value) =>
+                          handleSelectChange("interval", value)
+                        }
                       >
                         <SelectTrigger>
                           <SelectValue />
@@ -126,7 +146,7 @@ export default function SubscriptionManagement() {
                         </SelectContent>
                       </Select>
                     </div>
-                    
+
                     <div>
                       <Label htmlFor="intervalCount">Interval Count</Label>
                       <Input
@@ -140,7 +160,7 @@ export default function SubscriptionManagement() {
                       />
                     </div>
                   </div>
-                  
+
                   <div>
                     <Label htmlFor="trialDays">Trial Days (optional)</Label>
                     <Input
@@ -152,15 +172,15 @@ export default function SubscriptionManagement() {
                       onChange={handleChange}
                     />
                   </div>
-                  
+
                   <Button type="submit" disabled={loading}>
-                    {loading ? 'Creating...' : 'Create Subscription Plan'}
+                    {loading ? "Creating..." : "Create Subscription Plan"}
                   </Button>
                 </form>
               </CardContent>
             </Card>
           </div>
-          
+
           <div>
             <Card>
               <CardHeader>
@@ -176,13 +196,19 @@ export default function SubscriptionManagement() {
                         Active
                       </span>
                     </div>
-                    <p className="mt-2 text-sm text-gray-600">ZMW 29.99/month</p>
+                    <p className="mt-2 text-sm text-gray-600">
+                      ZMW 29.99/month
+                    </p>
                     <div className="mt-4 flex space-x-2">
-                      <Button variant="outline" size="sm">Edit</Button>
-                      <Button variant="outline" size="sm">Deactivate</Button>
+                      <Button variant="outline" size="sm">
+                        Edit
+                      </Button>
+                      <Button variant="outline" size="sm">
+                        Deactivate
+                      </Button>
                     </div>
                   </div>
-                  
+
                   <div className="rounded-lg border p-4">
                     <div className="flex justify-between">
                       <h3 className="font-semibold">Pro Plan</h3>
@@ -190,10 +216,16 @@ export default function SubscriptionManagement() {
                         Active
                       </span>
                     </div>
-                    <p className="mt-2 text-sm text-gray-600">ZMW 59.99/month</p>
+                    <p className="mt-2 text-sm text-gray-600">
+                      ZMW 59.99/month
+                    </p>
                     <div className="mt-4 flex space-x-2">
-                      <Button variant="outline" size="sm">Edit</Button>
-                      <Button variant="outline" size="sm">Deactivate</Button>
+                      <Button variant="outline" size="sm">
+                        Edit
+                      </Button>
+                      <Button variant="outline" size="sm">
+                        Deactivate
+                      </Button>
                     </div>
                   </div>
                 </div>

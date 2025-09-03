@@ -5,30 +5,35 @@ A full-featured e-commerce platform tailored for Zambia, built with Next.js 14, 
 ## 🌟 Features
 
 ### Core Functionality
+
 - **Multi-product Support**: Digital downloads, online courses, subscription services, and physical products
 - **Custom Storefronts**: Personalized seller stores with subdomains and custom domains
 - **Multi-currency**: Native ZMW support with USD, NGN, and KES display for cross-border buyers
 - **Advanced Analytics**: Revenue tracking, conversion metrics, and performance insights
 
 ### Payment Processing
+
 - **Local Payment Methods**: Mobile Money (MTN, Airtel, Zamtel) integration
 - **International Gateways**: Paystack and Flutterwave support
 - **Secure Transactions**: Tokenized payments with webhook verification
 - **Payout Management**: Automated seller and affiliate payouts
 
 ### Learning & Education
+
 - **Course Builder**: Create comprehensive curricula with sections and lessons
 - **Multiple Lesson Types**: Video, text, quizzes, and downloadable content
 - **Progress Tracking**: Student progress monitoring and completion certificates
 - **Drip Content**: Scheduled content release based on purchase date
 
 ### Marketing & Growth
+
 - **Affiliate System**: Commission-based referral program with tracking
 - **Coupon Management**: Percentage and fixed discount codes
 - **SEO Optimization**: Custom meta tags, sitemaps, and Open Graph images
 - **Order Bumps**: Post-purchase upsells and cross-sells
 
 ### Compliance & Security
+
 - **Tax Management**: Configurable VAT rates and automatic calculation
 - **KYC Verification**: Seller identity verification and TPIN collection
 - **Refund Handling**: Automated refund processing with policy enforcement
@@ -46,6 +51,7 @@ A full-featured e-commerce platform tailored for Zambia, built with Next.js 14, 
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js 18+
 - Firebase account
 - Payment gateway accounts (Paystack, Flutterwave)
@@ -53,6 +59,7 @@ A full-featured e-commerce platform tailored for Zambia, built with Next.js 14, 
 - Resend account
 
 ### Installation
+
 ```bash
 # Clone the repository
 git clone https://github.com/yourusername/zfiles.git
@@ -70,6 +77,7 @@ npm run dev
 ```
 
 ### Deployment
+
 ```bash
 # Build for production
 npm run build
@@ -79,6 +87,7 @@ npm start
 ```
 
 ## 📁 Project Structure
+
 ```
 src/
 ├── app/              # Next.js app router pages
@@ -90,9 +99,11 @@ src/
 ```
 
 ## 🔧 Environment Variables
+
 The application requires several environment variables for different services. See `.env.example` for a complete list.
 
 ## 🧪 Testing
+
 ```bash
 # Run unit tests
 npm run test
@@ -105,12 +116,14 @@ npm run test:watch
 ```
 
 ## 📖 Documentation
+
 - [Deployment Guide](DEPLOYMENT_GUIDE.md)
 - [API Documentation](API_DOCS.md)
 - [User Guide](USER_GUIDE.md)
 - [Testing Plan](TESTING_PLAN.md)
 
 ## 🤝 Contributing
+
 1. Fork the repository
 2. Create a feature branch
 3. Commit your changes
@@ -118,12 +131,15 @@ npm run test:watch
 5. Open a pull request
 
 ## 📄 License
+
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgments
+
 - Inspired by Selar.com's comprehensive e-commerce platform
 - Built for the Zambian market with local payment methods
 - Designed to empower African creators and entrepreneurs
 
 ## 📞 Support
+
 For support, please open an issue or contact the maintainers.

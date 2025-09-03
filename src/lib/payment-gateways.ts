@@ -1,7 +1,7 @@
 // Payment gateway abstraction
-import { v4 as uuidv4 } from 'uuid';
-import { Flutterwave } from 'flutterwave-node-v3';
-import { Paystack } from 'paystack-api';
+import { Flutterwave } from "flutterwave-node-v3";
+import { Paystack } from "paystack-api";
+import { v4 as uuidv4 } from "uuid";
 
 // Payment event types
 export const PaymentEventTypes = {
@@ -11,7 +11,7 @@ export const PaymentEventTypes = {
   PAYMENT_REFUNDED: "payment.refunded",
   PAYOUT_INITIATED: "payout.initiated",
   PAYOUT_SUCCESS: "payout.success",
-  PAYOUT_FAILED: "payout.failed"
+  PAYOUT_FAILED: "payout.failed",
 };
 
 // Payment event structure
@@ -39,7 +39,9 @@ export class PaymentEvent {
 
 // Base payment gateway interface
 export interface PaymentGateway {
-  createCheckoutSession(input: any): Promise<{redirectUrl: string, paymentId: string}>;
+  createCheckoutSession(
+    input: any
+  ): Promise<{ redirectUrl: string; paymentId: string }>;
   verifyWebhook(req: any): PaymentEvent;
   refund(paymentId: string, amount?: number): Promise<any>;
   payoutCreate(params: any): Promise<any>;
@@ -58,7 +60,7 @@ export class MobileMoneyAdapter implements PaymentGateway {
     // This would integrate with MTN, Airtel, Zamtel APIs
     return {
       redirectUrl: `/payment/mobile-money/${input.orderId}`,
-      paymentId: `mm_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      paymentId: `mm_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     };
   }
 
@@ -69,7 +71,7 @@ export class MobileMoneyAdapter implements PaymentGateway {
       gateway: "mobile-money",
       type: PaymentEventTypes.PAYMENT_SUCCESS,
       payload: req.body,
-      signature: req.headers["x-mobile-money-signature"]
+      signature: req.headers["x-mobile-money-signature"],
     });
   }
 
@@ -78,7 +80,7 @@ export class MobileMoneyAdapter implements PaymentGateway {
     return {
       success: true,
       refundId: `refund_${paymentId}`,
-      amount: amount
+      amount: amount,
     };
   }
 
@@ -87,7 +89,7 @@ export class MobileMoneyAdapter implements PaymentGateway {
     return {
       success: true,
       payoutId: `payout_${Date.now()}`,
-      amount: params.amount
+      amount: params.amount,
     };
   }
 }
@@ -108,17 +110,17 @@ export class PaystackAdapter implements PaymentGateway {
         amount: input.amount * 100, // Paystack expects amount in kobo
         email: input.email,
         reference: input.orderId,
-        currency: 'ZMW',
+        currency: "ZMW",
         callback_url: `${process.env.NEXT_PUBLIC_SITE_URL}/payment/callback/paystack`,
         metadata: {
           orderId: input.orderId,
-          customerId: input.customerId
-        }
+          customerId: input.customerId,
+        },
       });
 
       return {
         redirectUrl: response.data.authorization_url,
-        paymentId: response.data.reference
+        paymentId: response.data.reference,
       };
     } catch (error) {
       throw new Error(`Paystack checkout error: ${error.message}`);
@@ -131,7 +133,7 @@ export class PaystackAdapter implements PaymentGateway {
       gateway: "paystack",
       type: PaymentEventTypes.PAYMENT_SUCCESS,
       payload: req.body,
-      signature: req.headers["x-paystack-signature"]
+      signature: req.headers["x-paystack-signature"],
     });
   }
 
@@ -139,13 +141,13 @@ export class PaystackAdapter implements PaymentGateway {
     try {
       const response = await this.paystack.refund.create({
         transaction: paymentId,
-        amount: amount ? amount * 100 : undefined // Convert to kobo if provided
+        amount: amount ? amount * 100 : undefined, // Convert to kobo if provided
       });
 
       return {
         success: response.status,
         refundId: response.data.id,
-        amount: response.data.amount / 100 // Convert back to main currency unit
+        amount: response.data.amount / 100, // Convert back to main currency unit
       };
     } catch (error) {
       throw new Error(`Paystack refund error: ${error.message}`);
@@ -158,13 +160,13 @@ export class PaystackAdapter implements PaymentGateway {
         source: "balance",
         amount: params.amount * 100, // Paystack expects amount in kobo
         recipient: params.recipient,
-        reason: params.reason
+        reason: params.reason,
       });
 
       return {
         success: response.status,
         payoutId: response.data.id,
-        amount: response.data.amount / 100 // Convert back to main currency unit
+        amount: response.data.amount / 100, // Convert back to main currency unit
       };
     } catch (error) {
       throw new Error(`Paystack payout error: ${error.message}`);
@@ -187,22 +189,22 @@ export class FlutterwaveAdapter implements PaymentGateway {
       const response = await this.flutterwave.Transaction.initialize({
         tx_ref: input.orderId,
         amount: input.amount,
-        currency: 'ZMW',
+        currency: "ZMW",
         redirect_url: `${process.env.NEXT_PUBLIC_SITE_URL}/payment/callback/flutterwave`,
         customer: {
           email: input.email,
           name: input.customerName,
-          phone_number: input.phoneNumber
+          phone_number: input.phoneNumber,
         },
         customizations: {
           title: "ZFiles Payment",
-          description: "Payment for digital products"
-        }
+          description: "Payment for digital products",
+        },
       });
 
       return {
         redirectUrl: response.data.link,
-        paymentId: response.data.id
+        paymentId: response.data.id,
       };
     } catch (error) {
       throw new Error(`Flutterwave checkout error: ${error.message}`);
@@ -215,7 +217,7 @@ export class FlutterwaveAdapter implements PaymentGateway {
       gateway: "flutterwave",
       type: PaymentEventTypes.PAYMENT_SUCCESS,
       payload: req.body,
-      signature: req.headers["verif-hash"]
+      signature: req.headers["verif-hash"],
     });
   }
 
@@ -223,13 +225,13 @@ export class FlutterwaveAdapter implements PaymentGateway {
     try {
       const response = await this.flutterwave.Transaction.refund({
         id: paymentId,
-        amount: amount
+        amount: amount,
       });
 
       return {
         success: response.status === "success",
         refundId: response.data.id,
-        amount: response.data.amount
+        amount: response.data.amount,
       };
     } catch (error) {
       throw new Error(`Flutterwave refund error: ${error.message}`);
@@ -240,17 +242,17 @@ export class FlutterwaveAdapter implements PaymentGateway {
     try {
       const response = await this.flutterwave.Transfer.initiate({
         amount: params.amount,
-        currency: 'ZMW',
+        currency: "ZMW",
         account_bank: params.bankCode,
         account_number: params.accountNumber,
         narration: params.reason,
-        reference: `payout_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+        reference: `payout_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       });
 
       return {
         success: response.status === "success",
         payoutId: response.data.id,
-        amount: response.data.amount
+        amount: response.data.amount,
       };
     } catch (error) {
       throw new Error(`Flutterwave payout error: ${error.message}`);

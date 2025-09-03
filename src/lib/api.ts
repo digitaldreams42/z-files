@@ -4,9 +4,9 @@ export const productApi = {
     // Mock implementation
     return {
       success: true,
-      data: []
+      data: [],
     };
-  }
+  },
 };
 
 export const orderApi = {
@@ -14,9 +14,9 @@ export const orderApi = {
     // Mock implementation
     return {
       success: true,
-      data: []
+      data: [],
     };
-  }
+  },
 };
 
 export const analyticsApi = {
@@ -29,10 +29,10 @@ export const analyticsApi = {
         pendingEarnings: 0,
         totalClicks: 0,
         totalConversions: 0,
-        conversionRate: 0
-      }
+        conversionRate: 0,
+      },
     };
-  }
+  },
 };
 
 export const affiliateApi = {
@@ -40,15 +40,15 @@ export const affiliateApi = {
     // Mock implementation
     return {
       success: true,
-      data: null
+      data: null,
     };
   },
-  
+
   getAffiliateLinks: async (affiliateId: string) => {
     // Mock implementation
     return {
       success: true,
-      data: []
+      data: [],
     };
-  }
+  },
 };

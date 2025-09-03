@@ -1,11 +1,12 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { isSuperAdmin } from '@/lib/roles';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useEffect, useState } from "react";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/contexts/AuthContext";
+
 
 export default function AdminDashboard() {
   const { currentUser } = useAuth();
@@ -47,7 +48,7 @@ export default function AdminDashboard() {
     <ProtectedRoute requiredRole="super-admin">
       <div className="container mx-auto py-8">
         <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        
+
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader>
@@ -57,7 +58,7 @@ export default function AdminDashboard() {
               <p className="text-3xl font-bold">{stats.totalUsers}</p>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader>
               <CardTitle>Total Sellers</CardTitle>
@@ -66,7 +67,7 @@ export default function AdminDashboard() {
               <p className="text-3xl font-bold">{stats.totalSellers}</p>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader>
               <CardTitle>Total Orders</CardTitle>
@@ -75,17 +76,19 @@ export default function AdminDashboard() {
               <p className="text-3xl font-bold">{stats.totalOrders}</p>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader>
               <CardTitle>Total Revenue</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">ZMW {stats.totalRevenue.toFixed(2)}</p>
+              <p className="text-3xl font-bold">
+                ZMW {stats.totalRevenue.toFixed(2)}
+              </p>
             </CardContent>
           </Card>
         </div>
-        
+
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
@@ -95,27 +98,35 @@ export default function AdminDashboard() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span>User Management</span>
-                  <Button variant="outline" size="sm">Manage</Button>
+                  <Button variant="outline" size="sm">
+                    Manage
+                  </Button>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <span>Seller Verification</span>
-                  <Button variant="outline" size="sm">Review</Button>
+                  <Button variant="outline" size="sm">
+                    Review
+                  </Button>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <span>Fee Schedules</span>
-                  <Button variant="outline" size="sm">Configure</Button>
+                  <Button variant="outline" size="sm">
+                    Configure
+                  </Button>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <span>Categories & Tags</span>
-                  <Button variant="outline" size="sm">Manage</Button>
+                  <Button variant="outline" size="sm">
+                    Manage
+                  </Button>
                 </div>
               </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader>
               <CardTitle>System Tools</CardTitle>
@@ -124,22 +135,30 @@ export default function AdminDashboard() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span>Audit Logs</span>
-                  <Button variant="outline" size="sm">View</Button>
+                  <Button variant="outline" size="sm">
+                    View
+                  </Button>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <span>System Metrics</span>
-                  <Button variant="outline" size="sm">View</Button>
+                  <Button variant="outline" size="sm">
+                    View
+                  </Button>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <span>Email Templates</span>
-                  <Button variant="outline" size="sm">Edit</Button>
+                  <Button variant="outline" size="sm">
+                    Edit
+                  </Button>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <span>Maintenance Mode</span>
-                  <Button variant="outline" size="sm">Configure</Button>
+                  <Button variant="outline" size="sm">
+                    Configure
+                  </Button>
                 </div>
               </div>
             </CardContent>

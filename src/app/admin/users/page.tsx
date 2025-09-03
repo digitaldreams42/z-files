@@ -1,22 +1,36 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { getUsers, updateUser } from '@/lib/admin';
-import { User } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useEffect, useState } from "react";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useAuth } from "@/contexts/AuthContext";
+import { getUsers, updateUser } from "@/lib/admin";
+import { User } from "@/lib/types";
 
 export default function UserManagement() {
   const { currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
 
   useEffect(() => {
@@ -27,9 +41,11 @@ export default function UserManagement() {
 
   useEffect(() => {
     if (searchTerm) {
-      const filtered = users.filter(user => 
-        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (user.displayName && user.displayName.toLowerCase().includes(searchTerm.toLowerCase()))
+      const filtered = users.filter(
+        (user) =>
+          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (user.displayName &&
+            user.displayName.toLowerCase().includes(searchTerm.toLowerCase()))
       );
       setFilteredUsers(filtered);
     } else {
@@ -43,35 +59,35 @@ export default function UserManagement() {
       // For now, we'll use mock data
       const mockUsers: User[] = [
         {
-          uid: 'user1',
-          email: 'john@example.com',
-          displayName: 'John Doe',
-          photoURL: '',
+          uid: "user1",
+          email: "john@example.com",
+          displayName: "John Doe",
+          photoURL: "",
           emailVerified: true,
-          roles: ['buyer'],
+          roles: ["buyer"],
         },
         {
-          uid: 'user2',
-          email: 'jane@example.com',
-          displayName: 'Jane Smith',
-          photoURL: '',
+          uid: "user2",
+          email: "jane@example.com",
+          displayName: "Jane Smith",
+          photoURL: "",
           emailVerified: true,
-          roles: ['seller'],
+          roles: ["seller"],
         },
         {
-          uid: 'user3',
-          email: 'admin@example.com',
-          displayName: 'Admin User',
-          photoURL: '',
+          uid: "user3",
+          email: "admin@example.com",
+          displayName: "Admin User",
+          photoURL: "",
           emailVerified: true,
-          roles: ['super-admin'],
+          roles: ["super-admin"],
         },
       ];
-      
+
       setUsers(mockUsers);
       setFilteredUsers(mockUsers);
     } catch (error) {
-      console.error('Error fetching users:', error);
+      console.error("Error fetching users:", error);
     } finally {
       setLoading(false);
     }
@@ -81,25 +97,21 @@ export default function UserManagement() {
     try {
       // In a real implementation, you would update the user's roles in Firestore
       // For now, we'll just update the local state
-      setUsers(prev => 
-        prev.map(user => 
-          user.uid === userId 
-            ? { ...user, roles: [newRole] } 
-            : user
+      setUsers((prev) =>
+        prev.map((user) =>
+          user.uid === userId ? { ...user, roles: [newRole] } : user
         )
       );
-      
-      setFilteredUsers(prev => 
-        prev.map(user => 
-          user.uid === userId 
-            ? { ...user, roles: [newRole] } 
-            : user
+
+      setFilteredUsers((prev) =>
+        prev.map((user) =>
+          user.uid === userId ? { ...user, roles: [newRole] } : user
         )
       );
-      
+
       console.log(`Updated user ${userId} role to ${newRole}`);
     } catch (error) {
-      console.error('Error updating user role:', error);
+      console.error("Error updating user role:", error);
     }
   };
 
@@ -124,7 +136,7 @@ export default function UserManagement() {
             />
           </div>
         </div>
-        
+
         <Card className="mt-8">
           <CardHeader>
             <CardTitle>All Users</CardTitle>
@@ -146,24 +158,28 @@ export default function UserManagement() {
                     <TableCell>
                       <div className="flex items-center">
                         {user.photoURL ? (
-                          <img 
-                            src={user.photoURL} 
-                            alt={user.displayName || user.email} 
+                          <img
+                            src={user.photoURL}
+                            alt={user.displayName || user.email}
                             className="h-8 w-8 rounded-full"
                           />
                         ) : (
                           <div className="h-8 w-8 rounded-full bg-gray-200"></div>
                         )}
                         <div className="ml-3">
-                          <p className="font-medium">{user.displayName || 'No name'}</p>
+                          <p className="font-medium">
+                            {user.displayName || "No name"}
+                          </p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
-                      <Select 
-                        value={user.roles[0] || 'buyer'} 
-                        onValueChange={(value) => handleRoleChange(user.uid, value)}
+                      <Select
+                        value={user.roles[0] || "buyer"}
+                        onValueChange={(value) =>
+                          handleRoleChange(user.uid, value)
+                        }
                       >
                         <SelectTrigger className="w-32">
                           <SelectValue />
@@ -172,22 +188,30 @@ export default function UserManagement() {
                           <SelectItem value="buyer">Buyer</SelectItem>
                           <SelectItem value="seller">Seller</SelectItem>
                           <SelectItem value="affiliate">Affiliate</SelectItem>
-                          <SelectItem value="support-finance">Support/Finance</SelectItem>
-                          <SelectItem value="super-admin">Super Admin</SelectItem>
+                          <SelectItem value="support-finance">
+                            Support/Finance
+                          </SelectItem>
+                          <SelectItem value="super-admin">
+                            Super Admin
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </TableCell>
                     <TableCell>
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        user.emailVerified 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}>
-                        {user.emailVerified ? 'Verified' : 'Pending'}
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          user.emailVerified
+                            ? "bg-green-100 text-green-800"
+                            : "bg-yellow-100 text-yellow-800"
+                        }`}
+                      >
+                        {user.emailVerified ? "Verified" : "Pending"}
                       </span>
                     </TableCell>
                     <TableCell>
-                      <Button variant="outline" size="sm">View</Button>
+                      <Button variant="outline" size="sm">
+                        View
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

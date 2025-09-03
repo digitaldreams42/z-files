@@ -1,35 +1,37 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '@/lib/firebase';
-import { User, Seller } from '@/lib/types';
-import { Logger } from '@/lib/observability';
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+
+import { db, storage } from "@/lib/firebase";
+import { Logger } from "@/lib/observability";
+import { Seller, User } from "@/lib/types";
 
 export default function Onboarding() {
   const [step, setStep] = useState(1);
   const [userData, setUserData] = useState({
-    displayName: '',
-    email: '',
-    phone: '',
-    country: 'Zambia',
-    tpin: '',
+    displayName: "",
+    email: "",
+    phone: "",
+    country: "Zambia",
+    tpin: "",
   });
   const [sellerData, setSellerData] = useState({
-    displayName: '',
-    slug: '',
-    subdomain: '',
-    about: '',
+    displayName: "",
+    slug: "",
+    subdomain: "",
+    about: "",
   });
   const [kycData, setKycData] = useState({
     idDocument: null as File | null,
     addressDocument: null as File | null,
-    tpin: '',
+    tpin: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const router = useRouter();
 
   const handleUserSubmit = async (e: React.FormEvent) => {
@@ -48,7 +50,9 @@ export default function Onboarding() {
     }
   };
 
-  const handleAddressDocumentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAddressDocumentChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     if (e.target.files && e.target.files[0]) {
       setKycData({ ...kycData, addressDocument: e.target.files[0] });
     }
@@ -57,20 +61,23 @@ export default function Onboarding() {
   const handleKycSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
       // Get current user ID (in a real app, you would get this from auth context)
-      const userId = 'current-user-id'; // This should be replaced with actual user ID
-      
+      const userId = "current-user-id"; // This should be replaced with actual user ID
+
       // Upload documents to Firebase Storage
-      const idDocUrl = kycData.idDocument 
+      const idDocUrl = kycData.idDocument
         ? await uploadDocument(kycData.idDocument, `kyc/${userId}/id-document`)
-        : '';
-      
-      const addressDocUrl = kycData.addressDocument 
-        ? await uploadDocument(kycData.addressDocument, `kyc/${userId}/address-document`)
-        : '';
+        : "";
+
+      const addressDocUrl = kycData.addressDocument
+        ? await uploadDocument(
+            kycData.addressDocument,
+            `kyc/${userId}/address-document`
+          )
+        : "";
 
       // Save user data to Firestore
       await saveUserData(userId, idDocUrl, addressDocUrl);
@@ -82,13 +89,13 @@ export default function Onboarding() {
       await updateUserRoles(userId);
 
       // Log successful onboarding
-      Logger.logInfo('User completed onboarding', { userId, step: 3 });
+      Logger.logInfo("User completed onboarding", { userId, step: 3 });
 
       // Redirect to dashboard after successful onboarding
-      router.push('/dashboard');
+      router.push("/dashboard");
     } catch (err) {
-      setError('Failed to complete onboarding. Please try again.');
-      Logger.logError(err, { step: 3, action: 'complete_onboarding' });
+      setError("Failed to complete onboarding. Please try again.");
+      Logger.logError(err, { step: 3, action: "complete_onboarding" });
       console.error(err);
     } finally {
       setLoading(false);
@@ -102,15 +109,19 @@ export default function Onboarding() {
       const downloadURL = await getDownloadURL(snapshot.ref);
       return downloadURL;
     } catch (error) {
-      Logger.logError(error, { action: 'upload_document', path });
+      Logger.logError(error, { action: "upload_document", path });
       throw error;
     }
   };
 
-  const saveUserData = async (userId: string, idDocUrl: string, addressDocUrl: string) => {
+  const saveUserData = async (
+    userId: string,
+    idDocUrl: string,
+    addressDocUrl: string
+  ) => {
     try {
       // Update user document
-      const userRef = doc(db, 'users', userId);
+      const userRef = doc(db, "users", userId);
       await updateDoc(userRef, {
         profile: {
           name: userData.displayName,
@@ -119,24 +130,24 @@ export default function Onboarding() {
           country: userData.country,
           tpin: userData.tpin,
         },
-        kycStatus: 'pending',
+        kycStatus: "pending",
         updatedAt: new Date(),
       });
 
       // Save KYC submission
-      const kycId = doc(collection(db, 'kyc_submissions')).id;
-      const kycRef = doc(db, 'kyc_submissions', kycId);
+      const kycId = doc(collection(db, "kyc_submissions")).id;
+      const kycRef = doc(db, "kyc_submissions", kycId);
       await setDoc(kycRef, {
         kycId: kycId,
         userId: userId,
-        documents: [idDocUrl, addressDocUrl].filter(url => url !== ''),
+        documents: [idDocUrl, addressDocUrl].filter((url) => url !== ""),
         tpin: kycData.tpin,
-        status: 'pending',
+        status: "pending",
         submittedAt: new Date(),
         updatedAt: new Date(),
       });
     } catch (error) {
-      Logger.logError(error, { action: 'save_user_data', userId });
+      Logger.logError(error, { action: "save_user_data", userId });
       throw error;
     }
   };
@@ -144,8 +155,8 @@ export default function Onboarding() {
   const saveSellerData = async (userId: string) => {
     try {
       // Create seller document
-      const sellerId = doc(collection(db, 'sellers')).id;
-      const sellerRef = doc(db, 'sellers', sellerId);
+      const sellerId = doc(collection(db, "sellers")).id;
+      const sellerRef = doc(db, "sellers", sellerId);
       await setDoc(sellerRef, {
         sellerId: sellerId,
         userId: userId,
@@ -156,17 +167,17 @@ export default function Onboarding() {
           about: sellerData.about,
         },
         kyc: {
-          status: 'pending',
+          status: "pending",
           docs: [],
           tpin: kycData.tpin,
         },
         payout: {
           methods: [],
-          defaultMethod: '',
-          schedule: 'monthly',
+          defaultMethod: "",
+          schedule: "monthly",
         },
         preferences: {
-          currencyDefault: 'ZMW',
+          currencyDefault: "ZMW",
           taxPolicy: {
             applyVAT: true,
             vatRate: 16,
@@ -177,26 +188,26 @@ export default function Onboarding() {
         updatedAt: new Date(),
       });
     } catch (error) {
-      Logger.logError(error, { action: 'save_seller_data', userId });
+      Logger.logError(error, { action: "save_seller_data", userId });
       throw error;
     }
   };
 
   const updateUserRoles = async (userId: string) => {
     try {
-      const userRef = doc(db, 'users', userId);
+      const userRef = doc(db, "users", userId);
       await updateDoc(userRef, {
-        roles: ['seller'],
+        roles: ["seller"],
         updatedAt: new Date(),
       });
     } catch (error) {
-      Logger.logError(error, { action: 'update_user_roles', userId });
+      Logger.logError(error, { action: "update_user_roles", userId });
       throw error;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col justify-center bg-gray-50 py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
           Complete your profile
@@ -207,13 +218,16 @@ export default function Onboarding() {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          {error && <div className="text-red-500 mb-4">{error}</div>}
-          
+        <div className="bg-white px-4 py-8 shadow sm:rounded-lg sm:px-10">
+          {error && <div className="mb-4 text-red-500">{error}</div>}
+
           {step === 1 && (
             <form className="space-y-6" onSubmit={handleUserSubmit}>
               <div>
-                <label htmlFor="displayName" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="displayName"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   Full Name
                 </label>
                 <div className="mt-1">
@@ -222,15 +236,20 @@ export default function Onboarding() {
                     name="displayName"
                     type="text"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={userData.displayName}
-                    onChange={(e) => setUserData({...userData, displayName: e.target.value})}
+                    onChange={(e) =>
+                      setUserData({ ...userData, displayName: e.target.value })
+                    }
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   Email address
                 </label>
                 <div className="mt-1">
@@ -239,15 +258,20 @@ export default function Onboarding() {
                     name="email"
                     type="email"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={userData.email}
-                    onChange={(e) => setUserData({...userData, email: e.target.value})}
+                    onChange={(e) =>
+                      setUserData({ ...userData, email: e.target.value })
+                    }
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="phone"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   Phone Number
                 </label>
                 <div className="mt-1">
@@ -256,15 +280,20 @@ export default function Onboarding() {
                     name="phone"
                     type="tel"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={userData.phone}
-                    onChange={(e) => setUserData({...userData, phone: e.target.value})}
+                    onChange={(e) =>
+                      setUserData({ ...userData, phone: e.target.value })
+                    }
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="tpin" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="tpin"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   TPIN (Taxpayer Identification Number)
                 </label>
                 <div className="mt-1">
@@ -273,9 +302,11 @@ export default function Onboarding() {
                     name="tpin"
                     type="text"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={userData.tpin}
-                    onChange={(e) => setUserData({...userData, tpin: e.target.value})}
+                    onChange={(e) =>
+                      setUserData({ ...userData, tpin: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -283,7 +314,7 @@ export default function Onboarding() {
               <div>
                 <button
                   type="submit"
-                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="flex w-full justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                 >
                   Continue
                 </button>
@@ -294,7 +325,10 @@ export default function Onboarding() {
           {step === 2 && (
             <form className="space-y-6" onSubmit={handleSellerSubmit}>
               <div>
-                <label htmlFor="sellerDisplayName" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="sellerDisplayName"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   Store Name
                 </label>
                 <div className="mt-1">
@@ -303,15 +337,23 @@ export default function Onboarding() {
                     name="sellerDisplayName"
                     type="text"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={sellerData.displayName}
-                    onChange={(e) => setSellerData({...sellerData, displayName: e.target.value})}
+                    onChange={(e) =>
+                      setSellerData({
+                        ...sellerData,
+                        displayName: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="slug" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="slug"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   Store Slug
                 </label>
                 <div className="mt-1">
@@ -320,15 +362,20 @@ export default function Onboarding() {
                     name="slug"
                     type="text"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={sellerData.slug}
-                    onChange={(e) => setSellerData({...sellerData, slug: e.target.value})}
+                    onChange={(e) =>
+                      setSellerData({ ...sellerData, slug: e.target.value })
+                    }
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="subdomain" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="subdomain"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   Subdomain
                 </label>
                 <div className="mt-1 flex rounded-md shadow-sm">
@@ -337,18 +384,26 @@ export default function Onboarding() {
                     name="subdomain"
                     type="text"
                     required
-                    className="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-l-md border border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full min-w-0 flex-1 rounded-none rounded-l-md border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                     value={sellerData.subdomain}
-                    onChange={(e) => setSellerData({...sellerData, subdomain: e.target.value})}
+                    onChange={(e) =>
+                      setSellerData({
+                        ...sellerData,
+                        subdomain: e.target.value,
+                      })
+                    }
                   />
-                  <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                  <span className="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-3 text-gray-500 sm:text-sm">
                     .zfiles.africa
                   </span>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="about" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="about"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   About Your Store
                 </label>
                 <div className="mt-1">
@@ -356,9 +411,11 @@ export default function Onboarding() {
                     id="about"
                     name="about"
                     rows={3}
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={sellerData.about}
-                    onChange={(e) => setSellerData({...sellerData, about: e.target.value})}
+                    onChange={(e) =>
+                      setSellerData({ ...sellerData, about: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -367,13 +424,13 @@ export default function Onboarding() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="flex-1 flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="flex flex-1 justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="flex flex-1 justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                 >
                   Continue
                 </button>
@@ -387,16 +444,16 @@ export default function Onboarding() {
                 <label className="block text-sm font-medium text-gray-700">
                   ID Document
                 </label>
-                <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                <div className="mt-1 flex justify-center rounded-md border-2 border-dashed border-gray-300 px-6 pb-6 pt-5">
                   <div className="space-y-1 text-center">
                     <div className="flex text-sm text-gray-600">
-                      <label className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500">
+                      <label className="relative cursor-pointer rounded-md bg-white font-medium text-indigo-600 hover:text-indigo-500">
                         <span>Upload a file</span>
-                        <input 
-                          id="idDocument" 
-                          name="idDocument" 
-                          type="file" 
-                          className="sr-only" 
+                        <input
+                          id="idDocument"
+                          name="idDocument"
+                          type="file"
+                          className="sr-only"
                           onChange={handleIdDocumentChange}
                         />
                       </label>
@@ -406,7 +463,7 @@ export default function Onboarding() {
                       PNG, JPG, PDF up to 10MB
                     </p>
                     {kycData.idDocument && (
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="mt-1 text-xs text-gray-500">
                         Selected: {kycData.idDocument.name}
                       </p>
                     )}
@@ -418,16 +475,16 @@ export default function Onboarding() {
                 <label className="block text-sm font-medium text-gray-700">
                   Address Document
                 </label>
-                <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                <div className="mt-1 flex justify-center rounded-md border-2 border-dashed border-gray-300 px-6 pb-6 pt-5">
                   <div className="space-y-1 text-center">
                     <div className="flex text-sm text-gray-600">
-                      <label className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500">
+                      <label className="relative cursor-pointer rounded-md bg-white font-medium text-indigo-600 hover:text-indigo-500">
                         <span>Upload a file</span>
-                        <input 
-                          id="addressDocument" 
-                          name="addressDocument" 
-                          type="file" 
-                          className="sr-only" 
+                        <input
+                          id="addressDocument"
+                          name="addressDocument"
+                          type="file"
+                          className="sr-only"
                           onChange={handleAddressDocumentChange}
                         />
                       </label>
@@ -437,7 +494,7 @@ export default function Onboarding() {
                       PNG, JPG, PDF up to 10MB
                     </p>
                     {kycData.addressDocument && (
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="mt-1 text-xs text-gray-500">
                         Selected: {kycData.addressDocument.name}
                       </p>
                     )}
@@ -446,7 +503,10 @@ export default function Onboarding() {
               </div>
 
               <div>
-                <label htmlFor="kycTpin" className="block text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="kycTpin"
+                  className="block text-sm font-medium text-gray-700"
+                >
                   TPIN (Taxpayer Identification Number)
                 </label>
                 <div className="mt-1">
@@ -455,9 +515,11 @@ export default function Onboarding() {
                     name="kycTpin"
                     type="text"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
                     value={kycData.tpin}
-                    onChange={(e) => setKycData({...kycData, tpin: e.target.value})}
+                    onChange={(e) =>
+                      setKycData({ ...kycData, tpin: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -466,16 +528,16 @@ export default function Onboarding() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="flex-1 flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="flex flex-1 justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                  className="flex flex-1 justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
                 >
-                  {loading ? 'Processing...' : 'Complete Onboarding'}
+                  {loading ? "Processing..." : "Complete Onboarding"}
                 </button>
               </div>
             </form>

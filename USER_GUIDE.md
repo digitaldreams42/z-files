@@ -297,20 +297,25 @@ ZFiles is fully responsive and works on mobile devices. For the best experience:
 ### Common Issues
 
 **Issue: Can't log in**
+
 - Solution: Reset your password using the "Forgot Password" link
 
 **Issue: Payment failed**
+
 - Solution: Check your payment details and try again. Contact your bank if issues persist.
 
 **Issue: Can't download product**
+
 - Solution: Make sure you're logged in and have purchased the product. Contact support if issues persist.
 
 **Issue: Video not playing**
+
 - Solution: Check your internet connection. Try refreshing the page or using a different browser.
 
 ### Browser Requirements
 
 ZFiles works best on the latest versions of:
+
 - Chrome
 - Firefox
 - Safari
@@ -323,6 +328,7 @@ For the best experience, keep your browser updated.
 ### Data Protection
 
 We take your privacy seriously. Read our full Privacy Policy for details on:
+
 - What data we collect
 - How we use your data
 - How we protect your data
@@ -331,6 +337,7 @@ We take your privacy seriously. Read our full Privacy Policy for details on:
 ### Security Measures
 
 We implement various security measures to protect your information:
+
 - SSL encryption
 - Secure payment processing
 - Regular security audits

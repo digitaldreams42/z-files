@@ -1,7 +1,9 @@
 // Payment Gateway Interface
 export interface PaymentGateway {
   name: string;
-  createCheckoutSession(input: CreateCheckoutSessionInput): Promise<CheckoutSessionResult>;
+  createCheckoutSession(
+    input: CreateCheckoutSessionInput
+  ): Promise<CheckoutSessionResult>;
   verifyWebhook(req: any): PaymentEvent;
   refund(paymentId: string, amount?: number): Promise<RefundResult>;
   payoutCreate(params: PayoutCreateParams): Promise<PayoutResult>;
@@ -23,7 +25,7 @@ export interface CheckoutSessionResult {
   id: string;
   url?: string;
   clientSecret?: string;
-  status: 'pending' | 'success' | 'failed';
+  status: "pending" | "success" | "failed";
 }
 
 export interface PaymentEvent {
@@ -35,7 +37,7 @@ export interface PaymentEvent {
 
 export interface RefundResult {
   id: string;
-  status: 'pending' | 'success' | 'failed';
+  status: "pending" | "success" | "failed";
   amount?: number;
 }
 
@@ -48,13 +50,13 @@ export interface PayoutCreateParams {
     accountNumber: string;
     bankCode?: string;
     mobileMoneyNumber?: string;
-    mobileMoneyProvider?: 'mtn' | 'airtel' | 'zamtel';
+    mobileMoneyProvider?: "mtn" | "airtel" | "zamtel";
   };
   description?: string;
 }
 
 export interface PayoutResult {
   id: string;
-  status: 'pending' | 'processing' | 'success' | 'failed';
+  status: "pending" | "processing" | "success" | "failed";
   payoutId?: string;
 }

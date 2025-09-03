@@ -1,20 +1,28 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { getAuditLogs } from '@/lib/admin';
-import { AuditLog } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useEffect, useState } from "react";
+
+import ProtectedRoute from "@/components/ProtectedRoute";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useAuth } from "@/contexts/AuthContext";
+
+import { AuditLog } from "@/lib/types";
 
 export default function AuditLogs() {
   const { currentUser } = useAuth();
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [filteredLogs, setFilteredLogs] = useState<AuditLog[]>([]);
 
   useEffect(() => {
@@ -25,10 +33,11 @@ export default function AuditLogs() {
 
   useEffect(() => {
     if (searchTerm) {
-      const filtered = logs.filter(log => 
-        log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.actorId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.target.toLowerCase().includes(searchTerm.toLowerCase())
+      const filtered = logs.filter(
+        (log) =>
+          log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          log.actorId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          log.target.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredLogs(filtered);
     } else {
@@ -42,43 +51,47 @@ export default function AuditLogs() {
       // For now, we'll use mock data
       const mockLogs: AuditLog[] = [
         {
-          logId: 'log1',
-          actorId: 'user1',
-          action: 'CREATE_PRODUCT',
-          target: 'product123',
-          meta: { title: 'New Product', price: 29.99 },
+          logId: "log1",
+          actorId: "user1",
+          action: "CREATE_PRODUCT",
+          target: "product123",
+          meta: { title: "New Product", price: 29.99 },
           ts: new Date(Date.now() - 1000 * 60 * 5), // 5 minutes ago
         },
         {
-          logId: 'log2',
-          actorId: 'user2',
-          action: 'UPDATE_PROFILE',
-          target: 'user2',
-          meta: { field: 'displayName', oldValue: 'Old Name', newValue: 'New Name' },
+          logId: "log2",
+          actorId: "user2",
+          action: "UPDATE_PROFILE",
+          target: "user2",
+          meta: {
+            field: "displayName",
+            oldValue: "Old Name",
+            newValue: "New Name",
+          },
           ts: new Date(Date.now() - 1000 * 60 * 30), // 30 minutes ago
         },
         {
-          logId: 'log3',
-          actorId: 'user3',
-          action: 'DELETE_PRODUCT',
-          target: 'product456',
-          meta: { title: 'Old Product' },
+          logId: "log3",
+          actorId: "user3",
+          action: "DELETE_PRODUCT",
+          target: "product456",
+          meta: { title: "Old Product" },
           ts: new Date(Date.now() - 1000 * 60 * 60), // 1 hour ago
         },
         {
-          logId: 'log4',
-          actorId: 'admin1',
-          action: 'APPROVE_SELLER',
-          target: 'seller789',
-          meta: { sellerName: 'Tech Store' },
+          logId: "log4",
+          actorId: "admin1",
+          action: "APPROVE_SELLER",
+          target: "seller789",
+          meta: { sellerName: "Tech Store" },
           ts: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
         },
       ];
-      
+
       setLogs(mockLogs);
       setFilteredLogs(mockLogs);
     } catch (error) {
-      console.error('Error fetching audit logs:', error);
+      console.error("Error fetching audit logs:", error);
     } finally {
       setLoading(false);
     }
@@ -105,7 +118,7 @@ export default function AuditLogs() {
             />
           </div>
         </div>
-        
+
         <Card className="mt-8">
           <CardHeader>
             <CardTitle>Recent Activity</CardTitle>
@@ -129,7 +142,10 @@ export default function AuditLogs() {
                         {log.ts.toLocaleDateString()}
                       </div>
                       <div className="text-xs text-gray-600">
-                        {log.ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {log.ts.toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -145,11 +161,13 @@ export default function AuditLogs() {
                     </TableCell>
                     <TableCell>
                       <div className="text-sm text-gray-600">
-                        {log.meta && Object.keys(log.meta).map(key => (
-                          <div key={key}>
-                            <span className="font-medium">{key}:</span> {String(log.meta[key])}
-                          </div>
-                        ))}
+                        {log.meta &&
+                          Object.keys(log.meta).map((key) => (
+                            <div key={key}>
+                              <span className="font-medium">{key}:</span>{" "}
+                              {String(log.meta[key])}
+                            </div>
+                          ))}
                       </div>
                     </TableCell>
                   </TableRow>

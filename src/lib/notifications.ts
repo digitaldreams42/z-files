@@ -1,32 +1,33 @@
 // Notification service
-import { db } from '@/lib/firebase';
-import { 
-  collection, 
-  addDoc, 
-  query, 
-  where, 
-  orderBy, 
-  limit, 
-  getDocs,
-  updateDoc,
+import {
+  Timestamp,
+  addDoc,
+  collection,
   doc,
-  Timestamp
-} from 'firebase/firestore';
-import { v4 as uuidv4 } from 'uuid';
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  updateDoc,
+  where,
+} from "firebase/firestore";
+import { v4 as uuidv4 } from "uuid";
+
+import { db } from "@/lib/firebase";
 
 // Notification types
-export type NotificationType = 
-  | 'order_created'
-  | 'order_paid'
-  | 'order_shipped'
-  | 'order_delivered'
-  | 'refund_requested'
-  | 'refund_approved'
-  | 'refund_rejected'
-  | 'affiliate_commission'
-  | 'payout_processed'
-  | 'course_progress'
-  | 'system_alert';
+export type NotificationType =
+  | "order_created"
+  | "order_paid"
+  | "order_shipped"
+  | "order_delivered"
+  | "refund_requested"
+  | "refund_approved"
+  | "refund_rejected"
+  | "affiliate_commission"
+  | "payout_processed"
+  | "course_progress"
+  | "system_alert";
 
 // Notification interface
 export interface Notification {
@@ -58,9 +59,12 @@ export async function createNotification(
       createdAt: Timestamp.now(),
       relatedId,
     };
-    
-    const docRef = await addDoc(collection(db, 'notifications'), notificationData);
-    
+
+    const docRef = await addDoc(
+      collection(db, "notifications"),
+      notificationData
+    );
+
     const notification: Notification = {
       id: docRef.id,
       userId,
@@ -71,28 +75,30 @@ export async function createNotification(
       createdAt: new Date(),
       relatedId,
     };
-    
+
     return notification;
   } catch (error) {
-    console.error('Error creating notification:', error);
+    console.error("Error creating notification:", error);
     throw error;
   }
 }
 
 // Get unread notifications for a user
-export async function getUnreadNotifications(userId: string): Promise<Notification[]> {
+export async function getUnreadNotifications(
+  userId: string
+): Promise<Notification[]> {
   try {
     const q = query(
-      collection(db, 'notifications'),
-      where('userId', '==', userId),
-      where('read', '==', false),
-      orderBy('createdAt', 'desc'),
+      collection(db, "notifications"),
+      where("userId", "==", userId),
+      where("read", "==", false),
+      orderBy("createdAt", "desc"),
       limit(10)
     );
-    
+
     const querySnapshot = await getDocs(q);
     const notifications: Notification[] = [];
-    
+
     querySnapshot.forEach((doc) => {
       const data = doc.data();
       notifications.push({
@@ -106,27 +112,30 @@ export async function getUnreadNotifications(userId: string): Promise<Notificati
         relatedId: data.relatedId,
       });
     });
-    
+
     return notifications;
   } catch (error) {
-    console.error('Error fetching unread notifications:', error);
+    console.error("Error fetching unread notifications:", error);
     return [];
   }
 }
 
 // Get all notifications for a user
-export async function getAllNotifications(userId: string, limitCount: number = 50): Promise<Notification[]> {
+export async function getAllNotifications(
+  userId: string,
+  limitCount: number = 50
+): Promise<Notification[]> {
   try {
     const q = query(
-      collection(db, 'notifications'),
-      where('userId', '==', userId),
-      orderBy('createdAt', 'desc'),
+      collection(db, "notifications"),
+      where("userId", "==", userId),
+      orderBy("createdAt", "desc"),
       limit(limitCount)
     );
-    
+
     const querySnapshot = await getDocs(q);
     const notifications: Notification[] = [];
-    
+
     querySnapshot.forEach((doc) => {
       const data = doc.data();
       notifications.push({
@@ -140,49 +149,53 @@ export async function getAllNotifications(userId: string, limitCount: number = 5
         relatedId: data.relatedId,
       });
     });
-    
+
     return notifications;
   } catch (error) {
-    console.error('Error fetching notifications:', error);
+    console.error("Error fetching notifications:", error);
     return [];
   }
 }
 
 // Mark notification as read
-export async function markNotificationAsRead(notificationId: string): Promise<void> {
+export async function markNotificationAsRead(
+  notificationId: string
+): Promise<void> {
   try {
-    const notificationRef = doc(db, 'notifications', notificationId);
+    const notificationRef = doc(db, "notifications", notificationId);
     await updateDoc(notificationRef, {
       read: true,
       readAt: Timestamp.now(),
     });
   } catch (error) {
-    console.error('Error marking notification as read:', error);
+    console.error("Error marking notification as read:", error);
     throw error;
   }
 }
 
 // Mark all notifications as read
-export async function markAllNotificationsAsRead(userId: string): Promise<void> {
+export async function markAllNotificationsAsRead(
+  userId: string
+): Promise<void> {
   try {
     const q = query(
-      collection(db, 'notifications'),
-      where('userId', '==', userId),
-      where('read', '==', false)
+      collection(db, "notifications"),
+      where("userId", "==", userId),
+      where("read", "==", false)
     );
-    
+
     const querySnapshot = await getDocs(q);
-    
-    const updatePromises = querySnapshot.docs.map(doc => {
+
+    const updatePromises = querySnapshot.docs.map((doc) => {
       return updateDoc(doc.ref, {
         read: true,
         readAt: Timestamp.now(),
       });
     });
-    
+
     await Promise.all(updatePromises);
   } catch (error) {
-    console.error('Error marking all notifications as read:', error);
+    console.error("Error marking all notifications as read:", error);
     throw error;
   }
 }
@@ -197,7 +210,7 @@ export async function sendEmailNotification(
     // In a real implementation, you would integrate with an email service like Resend or SendGrid
     // For now, we'll just log the email
     console.log(`Sending email to ${email}: ${subject}`);
-    
+
     // Example integration with Resend:
     /*
     const resend = new Resend(process.env.RESEND_API_KEY);
@@ -210,7 +223,7 @@ export async function sendEmailNotification(
     });
     */
   } catch (error) {
-    console.error('Error sending email notification:', error);
+    console.error("Error sending email notification:", error);
     throw error;
   }
 }
@@ -225,7 +238,7 @@ export async function sendSMSNotification(
     // For now, we'll just log the SMS
     console.log(`Sending SMS to ${phoneNumber}: ${message}`);
   } catch (error) {
-    console.error('Error sending SMS notification:', error);
+    console.error("Error sending SMS notification:", error);
     throw error;
   }
 }

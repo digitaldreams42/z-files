@@ -6,7 +6,7 @@ export interface User {
   emailVerified: boolean;
   roles: string[];
   tpin?: string;
-  kycStatus?: 'pending' | 'approved' | 'rejected';
+  kycStatus?: "pending" | "approved" | "rejected";
 }
 
 export interface Seller {
@@ -30,17 +30,17 @@ export interface Seller {
     about: string;
   };
   kyc: {
-    status: 'pending' | 'approved' | 'rejected';
+    status: "pending" | "approved" | "rejected";
     docs: string[];
     tpin: string;
   };
   payout: {
     methods: string[];
     defaultMethod: string;
-    schedule: 'weekly' | 'monthly' | 'biweekly';
+    schedule: "weekly" | "monthly" | "biweekly";
   };
   preferences: {
-    currencyDefault: 'ZMW' | 'USD' | 'NGN' | 'KES';
+    currencyDefault: "ZMW" | "USD" | "NGN" | "KES";
     taxPolicy: {
       vatRate: number;
       applyVAT: boolean;
@@ -54,13 +54,13 @@ export interface Seller {
 export interface Product {
   productId: string;
   sellerId: string;
-  type: 'digital' | 'course' | 'subscription' | 'service' | 'physical';
+  type: "digital" | "course" | "subscription" | "service" | "physical";
   title: string;
   slug: string;
   description: string;
   media: string[]; // Cloudinary URLs
   price: number;
-  currency: 'ZMW' | 'USD' | 'NGN' | 'KES';
+  currency: "ZMW" | "USD" | "NGN" | "KES";
   variants: ProductVariant[];
   files: string[]; // Firebase Storage URLs
   courseCurriculum?: CourseCurriculum[];
@@ -71,7 +71,7 @@ export interface Product {
     description: string;
     keywords: string[];
   };
-  status: 'draft' | 'published' | 'archived';
+  status: "draft" | "published" | "archived";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -92,7 +92,7 @@ export interface CourseCurriculum {
 export interface Lesson {
   id: string;
   title: string;
-  type: 'video' | 'text' | 'quiz' | 'download';
+  type: "video" | "text" | "quiz" | "download";
   content: string; // For text lessons
   videoUrl?: string; // For video lessons (Cloudinary URL)
   quiz?: Quiz; // For quiz lessons
@@ -115,7 +115,7 @@ export interface QuizQuestion {
 export interface SubscriptionPlan {
   id: string;
   name: string;
-  interval: 'day' | 'week' | 'month' | 'year';
+  interval: "day" | "week" | "month" | "year";
   intervalCount: number;
   trialDays?: number;
 }
@@ -130,12 +130,18 @@ export interface Order {
   fees: number;
   discounts: number;
   total: number;
-  currency: 'ZMW' | 'USD' | 'NGN' | 'KES';
-  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'refunded' | 'cancelled';
+  currency: "ZMW" | "USD" | "NGN" | "KES";
+  status:
+    | "pending"
+    | "paid"
+    | "shipped"
+    | "delivered"
+    | "refunded"
+    | "cancelled";
   payment: {
-    gateway: 'mobileMoney' | 'paystack' | 'flutterwave';
+    gateway: "mobileMoney" | "paystack" | "flutterwave";
     txRef: string;
-    status: 'pending' | 'success' | 'failed' | 'refunded';
+    status: "pending" | "success" | "failed" | "refunded";
   };
   affiliate?: {
     id: string;
@@ -156,11 +162,11 @@ export interface OrderItem {
 export interface Payment {
   paymentId: string;
   orderId: string;
-  gateway: 'mobileMoney' | 'paystack' | 'flutterwave';
+  gateway: "mobileMoney" | "paystack" | "flutterwave";
   events: PaymentEvent[];
-  status: 'pending' | 'success' | 'failed' | 'refunded';
+  status: "pending" | "success" | "failed" | "refunded";
   amount: number;
-  currency: 'ZMW' | 'USD' | 'NGN' | 'KES';
+  currency: "ZMW" | "USD" | "NGN" | "KES";
   timestamps: {
     created: Date;
     updated: Date;
@@ -169,7 +175,7 @@ export interface Payment {
 
 export interface PaymentEvent {
   id: string;
-  type: 'charge.success' | 'charge.failed' | 'refund.success' | 'refund.failed';
+  type: "charge.success" | "charge.failed" | "refund.success" | "refund.failed";
   data: any;
   timestamp: Date;
 }
@@ -178,7 +184,7 @@ export interface Affiliate {
   affiliateId: string;
   userId: string;
   sellerId: string;
-  status: 'pending' | 'active' | 'inactive';
+  status: "pending" | "active" | "inactive";
   termsAcceptedAt: Date;
   defaultRate: number;
   payouts: {
@@ -203,8 +209,8 @@ export interface Payout {
   sellerId: string;
   affiliateId?: string;
   amount: number;
-  method: 'mobileMoney' | 'bankTransfer';
-  status: 'pending' | 'processing' | 'completed' | 'failed';
+  method: "mobileMoney" | "bankTransfer";
+  status: "pending" | "processing" | "completed" | "failed";
   statementUrl?: string;
 }
 
@@ -212,7 +218,7 @@ export interface Coupon {
   couponId: string;
   sellerId: string;
   code: string;
-  type: 'percentage' | 'fixed';
+  type: "percentage" | "fixed";
   value: number;
   maxRedemptions: number;
   expiresAt: Date;
@@ -234,7 +240,7 @@ export interface StatsDaily {
 
 export interface WebhookIn {
   whId: string;
-  gateway: 'mobileMoney' | 'paystack' | 'flutterwave';
+  gateway: "mobileMoney" | "paystack" | "flutterwave";
   payload: any;
   sig: string;
   handled: boolean;

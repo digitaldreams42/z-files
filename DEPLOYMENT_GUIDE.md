@@ -135,11 +135,13 @@ NEXT_PUBLIC_SITE_NAME=ZFiles
 ### 6.1 Deploy via Vercel CLI
 
 1. Install Vercel CLI:
+
    ```bash
    npm install -g vercel
    ```
 
 2. Deploy the project:
+
    ```bash
    vercel --prod
    ```
@@ -270,6 +272,7 @@ After deployment, thoroughly test all functionality:
 ### Support
 
 For additional help, refer to:
+
 - [Next.js Documentation](https://nextjs.org/docs)
 - [Firebase Documentation](https://firebase.google.com/docs)
 - [Vercel Documentation](https://vercel.com/docs)
@@ -278,6 +281,7 @@ For additional help, refer to:
 ## Maintenance
 
 Regular maintenance tasks:
+
 1. Update dependencies monthly
 2. Monitor error logs daily
 3. Review security rules quarterly

@@ -6,10 +6,10 @@ export const UserRoles = {
   AFFILIATE: "affiliate",
   ADMIN: "admin",
   SUPPORT: "support",
-  FINANCE: "finance"
+  FINANCE: "finance",
 } as const;
 
-export type UserRole = typeof UserRoles[keyof typeof UserRoles];
+export type UserRole = (typeof UserRoles)[keyof typeof UserRoles];
 
 // User data model
 export interface User {
@@ -66,7 +66,7 @@ export interface Seller {
 export interface Product {
   productId: string;
   sellerId: string;
-  type: 'digital' | 'course' | 'subscription' | 'service' | 'physical';
+  type: "digital" | "course" | "subscription" | "service" | "physical";
   title: string;
   slug: string;
   description: string;
@@ -79,7 +79,7 @@ export interface Product {
   subscriptionPlan: any | null;
   stock: number | null;
   seo: any;
-  status: 'draft' | 'published' | 'archived';
+  status: "draft" | "published" | "archived";
   category: string;
   createdAt: Date;
   updatedAt: Date;
@@ -106,7 +106,7 @@ export interface Order {
   discounts: number;
   total: number;
   currency: string;
-  status: 'pending' | 'paid' | 'fulfilled' | 'cancelled' | 'refunded';
+  status: "pending" | "paid" | "fulfilled" | "cancelled" | "refunded";
   payment: {
     gateway: string;
     txRef: string;
@@ -127,7 +127,7 @@ export interface Payment {
   orderId: string;
   gateway: string; // mobile-money, paystack, flutterwave
   events: any[];
-  status: 'pending' | 'success' | 'failed' | 'refunded';
+  status: "pending" | "success" | "failed" | "refunded";
   amount: number;
   currency: string;
   timestamps: {
@@ -144,7 +144,7 @@ export interface Affiliate {
   affiliateId: string;
   userId: string;
   sellerId: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: "pending" | "approved" | "rejected";
   termsAcceptedAt: Date | null;
   defaultRate: number; // 10%
   payouts: {
@@ -162,7 +162,7 @@ export interface Payout {
   affiliateId: string | null;
   amount: number;
   method: string; // mobile-money, bank-transfer
-  status: 'pending' | 'processing' | 'completed' | 'failed';
+  status: "pending" | "processing" | "completed" | "failed";
   statementUrl: string;
   createdAt: Date;
   updatedAt: Date;
@@ -173,7 +173,7 @@ export interface Coupon {
   couponId: string;
   sellerId: string;
   code: string;
-  type: 'percent' | 'fixed';
+  type: "percent" | "fixed";
   value: number;
   maxRedemptions: number | null;
   expiresAt: Date | null;
@@ -204,8 +204,8 @@ export interface SupportTicket {
     message: string;
     timestamp: Date;
   }[];
-  status: 'open' | 'in-progress' | 'resolved';
-  priority: 'low' | 'medium' | 'high';
+  status: "open" | "in-progress" | "resolved";
+  priority: "low" | "medium" | "high";
   createdAt: Date;
   updatedAt: Date;
 }

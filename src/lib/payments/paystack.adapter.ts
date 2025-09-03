@@ -1,19 +1,30 @@
-import { PaymentGateway, CreateCheckoutSessionInput, CheckoutSessionResult, PaymentEvent, RefundResult, PayoutCreateParams, PayoutResult } from './payment.interface';
-import axios from 'axios';
+import axios from "axios";
+
+import {
+  CheckoutSessionResult,
+  CreateCheckoutSessionInput,
+  PaymentEvent,
+  PaymentGateway,
+  PayoutCreateParams,
+  PayoutResult,
+  RefundResult,
+} from "./payment.interface";
 
 export class PaystackAdapter implements PaymentGateway {
-  name = 'paystack';
+  name = "paystack";
   private secretKey: string;
-  private baseUrl = 'https://api.paystack.co';
+  private baseUrl = "https://api.paystack.co";
 
   constructor() {
-    this.secretKey = process.env.PAYSTACK_SECRET_KEY || '';
+    this.secretKey = process.env.PAYSTACK_SECRET_KEY || "";
     if (!this.secretKey) {
-      throw new Error('Paystack secret key is required');
+      throw new Error("Paystack secret key is required");
     }
   }
 
-  async createCheckoutSession(input: CreateCheckoutSessionInput): Promise<CheckoutSessionResult> {
+  async createCheckoutSession(
+    input: CreateCheckoutSessionInput
+  ): Promise<CheckoutSessionResult> {
     try {
       const response = await axios.post(
         `${this.baseUrl}/transaction/initialize`,
@@ -23,39 +34,39 @@ export class PaystackAdapter implements PaymentGateway {
           email: input.customerEmail,
           reference: input.orderId,
           callback_url: input.returnUrl,
-          metadata: input.metadata
+          metadata: input.metadata,
         },
         {
           headers: {
             Authorization: `Bearer ${this.secretKey}`,
-            'Content-Type': 'application/json'
-          }
+            "Content-Type": "application/json",
+          },
         }
       );
 
       return {
         id: response.data.data.reference,
         url: response.data.data.authorization_url,
-        status: 'pending'
+        status: "pending",
       };
     } catch (error) {
-      console.error('Paystack checkout session error:', error);
-      throw new Error('Failed to create Paystack checkout session');
+      console.error("Paystack checkout session error:", error);
+      throw new Error("Failed to create Paystack checkout session");
     }
   }
 
   verifyWebhook(req: any): PaymentEvent {
     // Verify webhook signature
-    const signature = req.headers['x-paystack-signature'];
+    const signature = req.headers["x-paystack-signature"];
     // In a real implementation, we would verify the signature here
-    
+
     const event: PaymentEvent = {
       id: req.body.data.reference || req.body.id,
       type: req.body.event,
       data: req.body.data,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
-    
+
     return event;
   }
 
@@ -65,24 +76,27 @@ export class PaystackAdapter implements PaymentGateway {
         `${this.baseUrl}/refund`,
         {
           transaction: paymentId,
-          amount: amount ? amount * 100 : undefined // Convert to kobo if specified
+          amount: amount ? amount * 100 : undefined, // Convert to kobo if specified
         },
         {
           headers: {
             Authorization: `Bearer ${this.secretKey}`,
-            'Content-Type': 'application/json'
-          }
+            "Content-Type": "application/json",
+          },
         }
       );
 
       return {
         id: response.data.data.id,
-        status: response.data.data.status === 'processed' ? 'success' : 'pending',
-        amount: response.data.data.amount ? response.data.data.amount / 100 : undefined
+        status:
+          response.data.data.status === "processed" ? "success" : "pending",
+        amount: response.data.data.amount
+          ? response.data.data.amount / 100
+          : undefined,
       };
     } catch (error) {
-      console.error('Paystack refund error:', error);
-      throw new Error('Failed to process Paystack refund');
+      console.error("Paystack refund error:", error);
+      throw new Error("Failed to process Paystack refund");
     }
   }
 
@@ -91,32 +105,32 @@ export class PaystackAdapter implements PaymentGateway {
       const response = await axios.post(
         `${this.baseUrl}/transfer`,
         {
-          source: 'balance',
+          source: "balance",
           amount: params.amount * 100, // Convert to kobo
           recipient: {
             name: params.recipient.name,
             email: params.recipient.email,
             account_number: params.recipient.accountNumber,
-            bank_code: params.recipient.bankCode
+            bank_code: params.recipient.bankCode,
           },
-          reason: params.description
+          reason: params.description,
         },
         {
           headers: {
             Authorization: `Bearer ${this.secretKey}`,
-            'Content-Type': 'application/json'
-          }
+            "Content-Type": "application/json",
+          },
         }
       );
 
       return {
         id: response.data.data.id,
         status: response.data.data.status,
-        payoutId: response.data.data.transfer_code
+        payoutId: response.data.data.transfer_code,
       };
     } catch (error) {
-      console.error('Paystack payout error:', error);
-      throw new Error('Failed to create Paystack payout');
+      console.error("Paystack payout error:", error);
+      throw new Error("Failed to create Paystack payout");
     }
   }
 }

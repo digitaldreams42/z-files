@@ -1,26 +1,28 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { 
-  Form, 
-  FormControl, 
-  FormField, 
-  FormItem, 
-  FormLabel, 
-  FormMessage 
-} from '@/components/ui/form';
-import { CourseCurriculum, Lesson } from '@/lib/types';
-import { v4 as uuidv4 } from 'uuid';
+import { useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { CourseCurriculum, Lesson } from "@/lib/types";
 
 const lessonFormSchema = z.object({
-  title: z.string().min(1, 'Title is required'),
-  type: z.enum(['video', 'text', 'quiz', 'download']),
+  title: z.string().min(1, "Title is required"),
+  type: z.enum(["video", "text", "quiz", "download"]),
   content: z.string().optional(),
   videoUrl: z.string().optional(),
   downloadUrl: z.string().optional(),
@@ -34,17 +36,25 @@ interface CurriculumBuilderProps {
   onChange: (curriculum: CourseCurriculum[]) => void;
 }
 
-export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderProps) {
-  const [sections, setSections] = useState<CourseCurriculum[]>(curriculum || []);
-  const [editingLesson, setEditingLesson] = useState<{ sectionIndex: number; lessonIndex: number } | null>(null);
+export function CurriculumBuilder({
+  curriculum,
+  onChange,
+}: CurriculumBuilderProps) {
+  const [sections, setSections] = useState<CourseCurriculum[]>(
+    curriculum || []
+  );
+  const [editingLesson, setEditingLesson] = useState<{
+    sectionIndex: number;
+    lessonIndex: number;
+  } | null>(null);
   const [lessonForm] = useForm<LessonFormValues>({
     resolver: zodResolver(lessonFormSchema),
     defaultValues: {
-      title: '',
-      type: 'text',
-      content: '',
-      videoUrl: '',
-      downloadUrl: '',
+      title: "",
+      type: "text",
+      content: "",
+      videoUrl: "",
+      downloadUrl: "",
       dripDays: 0,
     },
   });
@@ -76,11 +86,11 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
   const addLesson = (sectionIndex: number) => {
     setEditingLesson({ sectionIndex, lessonIndex: -1 });
     lessonForm.reset({
-      title: '',
-      type: 'text',
-      content: '',
-      videoUrl: '',
-      downloadUrl: '',
+      title: "",
+      type: "text",
+      content: "",
+      videoUrl: "",
+      downloadUrl: "",
       dripDays: 0,
     });
   };
@@ -91,16 +101,18 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
     lessonForm.reset({
       title: lesson.title,
       type: lesson.type,
-      content: lesson.content || '',
-      videoUrl: lesson.videoUrl || '',
-      downloadUrl: lesson.downloadUrl || '',
+      content: lesson.content || "",
+      videoUrl: lesson.videoUrl || "",
+      downloadUrl: lesson.downloadUrl || "",
       dripDays: lesson.dripDays || 0,
     });
   };
 
   const removeLesson = (sectionIndex: number, lessonIndex: number) => {
     const newSections = [...sections];
-    newSections[sectionIndex].lessons = newSections[sectionIndex].lessons.filter((_, i) => i !== lessonIndex);
+    newSections[sectionIndex].lessons = newSections[
+      sectionIndex
+    ].lessons.filter((_, i) => i !== lessonIndex);
     setSections(newSections);
     onChange(newSections);
   };
@@ -110,7 +122,12 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
 
     const newSections = [...sections];
     const newLesson: Lesson = {
-      id: editingLesson.lessonIndex === -1 ? uuidv4() : newSections[editingLesson.sectionIndex].lessons[editingLesson.lessonIndex].id,
+      id:
+        editingLesson.lessonIndex === -1
+          ? uuidv4()
+          : newSections[editingLesson.sectionIndex].lessons[
+              editingLesson.lessonIndex
+            ].id,
       title: data.title,
       type: data.type,
       content: data.content,
@@ -124,7 +141,9 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
       newSections[editingLesson.sectionIndex].lessons.push(newLesson);
     } else {
       // Update existing lesson
-      newSections[editingLesson.sectionIndex].lessons[editingLesson.lessonIndex] = newLesson;
+      newSections[editingLesson.sectionIndex].lessons[
+        editingLesson.lessonIndex
+      ] = newLesson;
     }
 
     setSections(newSections);
@@ -161,7 +180,10 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
 
           <div className="mt-4 space-y-2">
             {section.lessons.map((lesson, lessonIndex) => (
-              <div key={lesson.id} className="flex items-center justify-between rounded bg-muted p-2">
+              <div
+                key={lesson.id}
+                className="flex items-center justify-between rounded bg-muted p-2"
+              >
                 <div>
                   <span className="font-medium">{lesson.title}</span>
                   <span className="ml-2 text-sm text-muted-foreground">
@@ -208,11 +230,14 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
       {editingLesson && (
         <div className="rounded-lg border bg-card p-4">
           <h4 className="text-lg font-medium">
-            {editingLesson.lessonIndex === -1 ? 'Add Lesson' : 'Edit Lesson'}
+            {editingLesson.lessonIndex === -1 ? "Add Lesson" : "Edit Lesson"}
           </h4>
-          
+
           <Form {...lessonForm}>
-            <form onSubmit={lessonForm.handleSubmit(saveLesson)} className="mt-4 space-y-4">
+            <form
+              onSubmit={lessonForm.handleSubmit(saveLesson)}
+              className="mt-4 space-y-4"
+            >
               <FormField
                 control={lessonForm.control}
                 name="title"
@@ -234,7 +259,7 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
                   <FormItem>
                     <FormLabel>Lesson Type</FormLabel>
                     <FormControl>
-                      <select 
+                      <select
                         className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         {...field}
                       >
@@ -249,7 +274,7 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
                 )}
               />
 
-              {lessonForm.watch('type') === 'text' && (
+              {lessonForm.watch("type") === "text" && (
                 <FormField
                   control={lessonForm.control}
                   name="content"
@@ -257,7 +282,10 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
                     <FormItem>
                       <FormLabel>Content</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Enter lesson content" {...field} />
+                        <Textarea
+                          placeholder="Enter lesson content"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -265,7 +293,7 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
                 />
               )}
 
-              {lessonForm.watch('type') === 'video' && (
+              {lessonForm.watch("type") === "video" && (
                 <FormField
                   control={lessonForm.control}
                   name="videoUrl"
@@ -281,7 +309,7 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
                 />
               )}
 
-              {lessonForm.watch('type') === 'download' && (
+              {lessonForm.watch("type") === "download" && (
                 <FormField
                   control={lessonForm.control}
                   name="downloadUrl"
@@ -304,11 +332,13 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
                   <FormItem>
                     <FormLabel>Drip Days (optional)</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="number" 
-                        placeholder="Days after purchase to unlock" 
-                        {...field} 
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                      <Input
+                        type="number"
+                        placeholder="Days after purchase to unlock"
+                        {...field}
+                        onChange={(e) =>
+                          field.onChange(parseInt(e.target.value) || 0)
+                        }
                       />
                     </FormControl>
                     <FormMessage />
@@ -324,7 +354,9 @@ export function CurriculumBuilder({ curriculum, onChange }: CurriculumBuilderPro
                   Cancel
                 </Button>
                 <Button type="submit">
-                  {editingLesson.lessonIndex === -1 ? 'Add Lesson' : 'Save Lesson'}
+                  {editingLesson.lessonIndex === -1
+                    ? "Add Lesson"
+                    : "Save Lesson"}
                 </Button>
               </div>
             </form>

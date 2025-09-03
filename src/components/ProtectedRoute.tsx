@@ -1,9 +1,10 @@
-'use client';
+"use client";
 
-import { useAuth } from '@/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import * as roleHelpers from '@/lib/roles';
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+
+import { useAuth } from "@/contexts/AuthContext";
+import * as roleHelpers from "@/lib/roles";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -23,15 +24,15 @@ export default function ProtectedRoute({
     if (!loading) {
       // If auth is required and user is not logged in, redirect to login
       if (requireAuth && !currentUser) {
-        router.push('/login');
+        router.push("/login");
         return;
       }
 
       // If specific roles are required, check them
       if (requiredRole && currentUser) {
         let hasPermission = false;
-        
-        if (typeof requiredRole === 'string') {
+
+        if (typeof requiredRole === "string") {
           hasPermission = roleHelpers.hasRole(currentUser, requiredRole);
         } else if (Array.isArray(requiredRole)) {
           hasPermission = roleHelpers.hasAnyRole(currentUser, requiredRole);
@@ -41,10 +42,10 @@ export default function ProtectedRoute({
           // Redirect to appropriate page based on user role or to login
           if (currentUser) {
             // User is logged in but doesn't have permission
-            router.push('/unauthorized');
+            router.push("/unauthorized");
           } else {
             // User is not logged in
-            router.push('/login');
+            router.push("/login");
           }
           return;
         }
